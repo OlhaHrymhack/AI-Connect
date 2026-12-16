@@ -35,23 +35,90 @@
     "failIfUnavailable": true,
     "autoAllowBashIfSandboxed": true,
     "allowUnsandboxedCommands": false,
-    "excludedCommands": ["git push *", "git fetch *"],
+    "excludedCommands": [
+      "git push *",
+      "git fetch *",
+      "pnpm run e2e"
+    ],
     "filesystem": {
-      "denyRead": ["~/.ssh", "~/.aws", "~/.gnupg", "~/.config/gh", "~/.netrc"],
-      "denyWrite": ["./CLAUDE.md", "./.claude/hooks", "./.claude/agents", "./.claude/skills", "./.factory/scripts"]
+      "denyRead": [
+        "~/.ssh",
+        "~/.aws",
+        "~/.gnupg",
+        "~/.config/gh",
+        "~/.netrc"
+      ],
+      "denyWrite": [
+        "./CLAUDE.md",
+        "./.claude/hooks",
+        "./.claude/agents",
+        "./.claude/skills",
+        "./.factory/scripts"
+      ]
     },
     "network": {
-      "allowedDomains": ["registry.npmjs.org", "github.com", "api.github.com", "codeload.github.com", "objects.githubusercontent.com"],
+      "allowedDomains": [
+        "registry.npmjs.org",
+        "github.com",
+        "api.github.com",
+        "codeload.github.com",
+        "objects.githubusercontent.com"
+      ],
       "allowLocalBinding": true
     }
   },
   "hooks": {
     "PreToolUse": [
-      { "matcher": "Edit|Write|NotebookEdit|Bash|Read|Grep|Agent", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.mjs", "onFailure": "block" }] },
-      { "matcher": "Agent", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/trace.mjs" }] }
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash|Read|Grep|Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.mjs",
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/trace.mjs"
+          }
+        ]
+      }
     ],
-    "PostToolUse": [{ "matcher": "Agent", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/trace.mjs" }] }],
-    "SubagentStop": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/trace.mjs" }] }],
-    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/trace.mjs" }] }]
+    "PostToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/trace.mjs"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/trace.mjs"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/trace.mjs"
+          }
+        ]
+      }
+    ]
   }
 }

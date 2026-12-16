@@ -1,0 +1,9 @@
+# One store for sandboxed and normal terminals.
+storeDir: .pnpm-store
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  unrs-resolver: true
+# tar < 8 (via nitropack > @vercel/nft) has high-severity advisories.
+overrides:
+  tar: ^8.0.2

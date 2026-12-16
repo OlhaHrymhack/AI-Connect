@@ -72,6 +72,7 @@ Lean Software Factory на Claude Code + (згодом) продукт AI Connec
 - Локальні hooks і Markdown **не є security boundary**. `state.json` та `evidence/` мають бути доступні скриптам, тож довільний скрипт агента може їх переписати. Справжній бар'єр — CI та branch protection на GitHub (увімкніть самі).
 - Файли не immutable: зміни виявляються, а не фізично неможливі. Той, хто може виконати `approve`, може перезафіксувати hashes; дивіться diff `.factory/integrity.json`.
 - `git push` / `git fetch` виконуються поза sandbox (потрібен SSH) і потребують підтвердження; `branchPolicy.autoPush = false`, доки не погоджено інше.
+- `pnpm run e2e` також виконується поза sandbox (інакше Chromium не стартує; дозволено власницею). Код тестів і build під час цієї команди не має обмежень sandbox.
 - Token usage доступний лише для foreground agent і лише за останній API-запит. Фонові агенти — без usage.
 - Записуються user prompts від 40 символів; секрети редагуються за шаблонами (не гарантія). Репозиторій публічний, тому `docs/prompts/{user,agents}` та `.factory/prompts/` у `.gitignore` і лишаються тільки локально. Щоб версіонувати їх, приберіть ці рядки.
 - Guard може помилково блокувати команду, що лише згадує `.env` чи захищений шлях поруч із `>`.

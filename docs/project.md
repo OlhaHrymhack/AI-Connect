@@ -5,30 +5,30 @@
 - Бюджет часу: 16 год. P1/P2 лише після завершення P0.
 
 ## Стек
-Версії нижче вважаються сумісними, але **не перевірені**: перша задача встановлює їх, проганяє всі команди та фіксує lockfile і `packageManager`.
+Перевірено встановленням у T-001 (точні версії — `package.json` і lockfile).
 
 | Що | Версія |
 |---|---|
-| Node.js / pnpm | 22 LTS / 10 |
-| nuxt / vue | ^4 / ^3.5 |
-| typescript / vue-tsc | ~5.9 / ^3 |
-| pinia / @pinia/nuxt | ^3 / ^0.11 |
-| tailwindcss / @tailwindcss/vite | ^4 |
-| zod / openai | ^4 / ^6 |
-| vitest / @playwright/test | ^3 / ^1 |
-| eslint / @nuxt/eslint | ^9 / ^1 |
+| Node.js / pnpm | ≥ 22.13 / 11.10.0 |
+| nuxt / vue / vue-router | 4.7.1 / 3.5.47 / 5.7.1 |
+| typescript / vue-tsc | 5.9.3 / 3.4.1 |
+| pinia / @pinia/nuxt | 4.1.0 / 1.0.3 |
+| tailwindcss / @tailwindcss/vite | 4.3.5 |
+| vitest / @playwright/test | 5.1.2 / 1.65.0 |
+| eslint / @nuxt/eslint | 10.17.0 / 1.17.0 |
+| zod, openai | додаються в задачі, де вперше потрібні |
 
 WebSocket: `nitro.experimental.websocket` (crossws). Перша задача також перевіряє, що в `node-server` build працюють upgrade з перевіркою Origin і `res.on('close')` для SSE.
 
 ## Команди
 | Factory key | Команда | package.json script |
 |---|---|---|
-| typecheck | `pnpm run typecheck` | `nuxt typecheck` |
+| typecheck | `pnpm run typecheck` | `nuxt typecheck` + `tsc -p tsconfig.tests.json` |
 | lint | `pnpm run lint` | `eslint .` (ігнорує `design/`, `.factory/`, `.claude/`) |
 | test | `pnpm run test` | `vitest run` (unit + integration) |
 | build | `pnpm run build` | `nuxt build` |
 | security | `pnpm run security` | `pnpm audit --prod --audit-level=high && node scripts/check-secrets.mjs` (ключі в tracked-файлах і `.output/public`; після build) |
-| e2e | `pnpm run e2e` | `playwright test` (після build; запускає `.output/server/index.mjs` і fake OpenAI) |
+| e2e | `pnpm run e2e` | build застосунку та спайку, далі `playwright test` (поза sandbox) |
 
 Поза factory: `pnpm dev`, `pnpm eval` (реальний ключ, вручну).
 
