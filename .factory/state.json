@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "approvedAt": null,
+  "approvedAt": "2026-12-16T16:11:17.524Z",
   "activeTask": null,
   "tasks": {
     "T-001": {
@@ -75,5 +75,5 @@
       "evidence": []
     }
   },
-  "updatedAt": "2026-12-16T16:09:22.120Z"
+  "updatedAt": "2026-12-16T16:11:17.531Z"
 }

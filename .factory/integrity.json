@@ -1,0 +1,22 @@
+{
+  ".claude/agents/architect.md": "d6faf28de164bc85",
+  ".claude/agents/qa.md": "c9073747bc3147fa",
+  ".claude/agents/reviewer.md": "ea868b590342e8a2",
+  ".claude/agents/task-manager.md": "d6bdb819e3626ae2",
+  ".claude/hooks/guard.mjs": "d1d2c501883c1423",
+  ".claude/hooks/trace.mjs": "e77bc43181b0de0e",
+  ".claude/settings.json": "f57f9d17384be640",
+  ".claude/skills/factory/SKILL.md": "01759f8f79b67ace",
+  ".claude/skills/memory/SKILL.md": "f5973d2639f573be",
+  ".claude/skills/planning/SKILL.md": "4b1175e699a92b8c",
+  ".claude/skills/quality/SKILL.md": "3fdbb16706626bfc",
+  ".claude/skills/release/SKILL.md": "7c79c3ec393e9cf1",
+  ".factory/config.json": "4d941f88662b099f",
+  ".factory/scripts/factory.mjs": "7cb5c1b925ae2006",
+  ".factory/scripts/lib.mjs": "721fd757e56b5072",
+  ".factory/scripts/verify.mjs": "554ee8c62cab8a04",
+  ".github/workflows/ci.yml": "0ba1cbca6161e445",
+  ".github/workflows/deploy.yml": "6eecff44ef98dbbc",
+  "CLAUDE.md": "2bc1aa853a7cd6a5",
+  "docs/SPEC.md": "b3d6e899cce8b7ca"
+}
