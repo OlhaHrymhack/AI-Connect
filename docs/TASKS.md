@@ -63,7 +63,7 @@ Definitions only; status lives in `.factory/state.json`.
 Мінімальний Nuxt-застосунок, у якому реально працюють typecheck, lint, test, build, security та e2e.
 
 ### Context
-ARCHITECTURE §1–2, §14; project.md (Стек, Команди, Env). Версії з project.md ще не перевірені. Nuxt 3 (припущення).
+ARCHITECTURE §1–2, §14; project.md (Стек, Команди, Env). Версії з project.md ще не перевірені. Nuxt 4 (ADR-010).
 
 ### Scope
 package.json і lockfile, Nuxt/TypeScript strict/Pinia/Tailwind 4, ESLint, Vitest, Playwright, структура тек, `GET /api/health`, `scripts/check-secrets.mjs`, `.env.example`, ignore-файли пакетів, спайк WebSocket і SSE.
@@ -80,6 +80,7 @@ package.json і lockfile, Nuxt/TypeScript strict/Pinia/Tailwind 4, ESLint, Vites
 - Ignore-файли покривають артефакти нових пакетів; `.pnpm-store/` лишається в `.gitignore`.
 - `.env.example` містить усі змінні з project.md без значень; OpenAI key оголошений лише в private `runtimeConfig`.
 - `GET /api/health` повертає `{status:'ok', commit}`.
+- Жодна з шести команд не читає `.env` (sandbox це забороняє) і не потребує реального ключа; test і e2e примусово задають фейковий ключ і локальний `NUXT_OPENAI_BASE_URL` та падають, якщо адреса не локальна.
 - У `node-server` build e2e підтверджує: WS upgrade з чужим Origin відхиляється, а з дозволеним проходить; `res.on('close')` спрацьовує при відключенні SSE-клієнта.
 
 ### Implementation constraints
@@ -192,7 +193,7 @@ SPEC §3.1, §3.3, §4, §5; ARCHITECTURE §2, §4, §6; design Waiting Room & I
 - Повідомлення учасника з'являється в обох браузерах без перезавантаження, в одному примірнику.
 - UI показує `waiting` (peer відсутній), `connected`, `disconnected` (peer або WS offline) та `error` (зокрема прострочена кімната).
 - Invitation link копіюється кнопкою.
-- Після обриву мережі клієнт перепідключається з backoff 1–10 с; після 4001, 4004, 4009 reconnect не робиться.
+- Після обриву мережі клієнт перепідключається з backoff 1–10 с, не більше 10 спроб, далі лише кнопкою; після 4001, 4004, 4009 reconnect не робиться.
 - Після reload учасник повертається в свій слот з історією кімнати.
 - Відкриття `/room/[id]` без токена показує форму входу.
 - Поле вводу обмежене 1000 символами; текст із HTML/скриптом показується як звичайний текст.
@@ -343,8 +344,9 @@ Copilot, панель метрик, evals.
 - Стани `pending`, `completed`, `failed`, `skipped` видно в UI; користувач перемикає original/translation.
 - Однакові мови, відсутня згода автора (припущення: потрібна лише його) або відсутній отримувач дають `skipped` з причиною без виклику OpenAI.
 - Відповідь запитується як structured output і валідується Zod; невалідна дає `failed`, оригінал зберігається.
-- Виклик OpenAI має `max_output_tokens` 300 і timeout 20 с, без retries SDK, `store:false`; обрізаний переклад стає `failed: truncated` (припущення).
-- Ліміти: 10 AI-запитів/хв на учасника, 50 на кімнату (переклад і retry входять, припущення), глобально 200/год з env (припущення); перевищення не викликає OpenAI та дає `rate_limited`.
+- Виклик OpenAI має `max_output_tokens` 1200 і timeout 20 с, без retries SDK, `store:false`; обрізаний переклад стає `failed: truncated`.
+- Ліміти: 10 AI-запитів/хв на учасника, 50 на кімнату (переклад і retry входять, припущення), глобально 30/год і 100/добу з env (ADR-011); перевищення не викликає OpenAI та дає `rate_limited`.
+- Жоден AI-виклик не повторюється автоматично: лише нове повідомлення або явна дія користувача.
 - Retry працює для `failed` і `skipped:no_recipient`, бере текст лише зі сховища; для pending/completed 409; без токена 401; чужа кімната 401.
 - Відкликана згода виключає старі повідомлення з нових перекладів; пізніше надана не відкриває їх.
 - Текст повідомлення передається як дані в `input`, окремо від `instructions`; tools відсутні.
@@ -524,7 +526,7 @@ Evals у CI, перевірка реальних камер і TURN, нові ф
 - `pnpm run e2e` на production build з двома browser contexts покриває: join, відмову третьому, чат і переклад, ізоляцію двох кімнат, AI error і retry, cancel Copilot, demo.
 - E2E використовує fake OpenAI і не робить зовнішніх платних викликів.
 - `pnpm run test` містить unit-тести validation, translation states, SSE parser, cancellation.
-- `pnpm eval` має окремі кейси: переклад UK→EN та EN→UK, збереження тону, prompt injection; друкує PASS/FAIL по кейсу й ненульовий код при провалі.
+- `pnpm eval` робить не більше 10 запитів, зупиняється на першій помилці API, друкує витрачені tokens і має окремі кейси: переклад UK→EN та EN→UK, збереження тону, prompt injection; друкує PASS/FAIL по кейсу й ненульовий код при провалі.
 - Evals не запускаються в `test` чи CI; фактичний результат запуску з реальним ключем записаний.
 
 ### Implementation constraints

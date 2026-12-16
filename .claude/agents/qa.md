@@ -3,6 +3,7 @@ name: qa
 description: Independent behavioural and browser QA of a completed functional block or a release. Never changes product code.
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
+maxTurns: 50
 skills:
   - quality
 ---

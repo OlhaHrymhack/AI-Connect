@@ -3,6 +3,7 @@ name: task-manager
 description: Decomposes requirements into the backlog and replans blocked tasks. Use at bootstrap or when a task is BLOCKED.
 tools: Read, Grep, Glob, Write, Edit
 model: sonnet
+maxTurns: 30
 skills:
   - planning
 ---

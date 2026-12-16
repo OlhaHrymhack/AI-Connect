@@ -41,12 +41,13 @@
       "denyWrite": ["./CLAUDE.md", "./.claude/hooks", "./.claude/agents", "./.claude/skills", "./.factory/scripts"]
     },
     "network": {
-      "allowedDomains": ["registry.npmjs.org", "github.com", "api.github.com", "codeload.github.com", "objects.githubusercontent.com"]
+      "allowedDomains": ["registry.npmjs.org", "github.com", "api.github.com", "codeload.github.com", "objects.githubusercontent.com"],
+      "allowLocalBinding": true
     }
   },
   "hooks": {
     "PreToolUse": [
-      { "matcher": "Edit|Write|NotebookEdit|Bash|Read|Grep", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.mjs", "onFailure": "block" }] },
+      { "matcher": "Edit|Write|NotebookEdit|Bash|Read|Grep|Agent", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.mjs", "onFailure": "block" }] },
       { "matcher": "Agent", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/trace.mjs" }] }
     ],
     "PostToolUse": [{ "matcher": "Agent", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/trace.mjs" }] }],

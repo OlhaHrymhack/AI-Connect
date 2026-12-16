@@ -21,7 +21,19 @@ const under = (f, list) => list.some((p) => f === p || f.startsWith(`${p}/`));
 function check(input, root = ROOT) {
   const { tool_name: tool, tool_input: args = {}, agent_type: role } = input;
   const locked = fs.existsSync(path.join(root, '.factory/integrity.json'));
-  const protectedPaths = JSON.parse(fs.readFileSync(path.join(root, '.factory/config.json'), 'utf8')).protectedPaths;
+  const { protectedPaths, maxAgentRunsPerTask } = JSON.parse(fs.readFileSync(path.join(root, '.factory/config.json'), 'utf8'));
+
+  // Anti-loop: a role may run only so many times for one task.
+  if (tool === 'Agent') {
+    const read = (rel) => (fs.existsSync(path.join(root, rel)) ? fs.readFileSync(path.join(root, rel), 'utf8') : '');
+    const task = JSON.parse(read('.factory/state.json') || '{}').activeTask;
+    if (!task) return null;
+    const runs = read('.factory/prompts/invocations.jsonl').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+      .filter((e) => e.event === 'invocation' && e.taskId === task && e.role === (args.subagent_type ?? 'general')).length;
+    return runs >= maxAgentRunsPerTask
+      ? `${args.subagent_type ?? 'general'} already ran ${runs} times for ${task}; do not retry, block the task with the reason`
+      : null;
+  }
 
   if (tool === 'Bash') {
     const cmd = args.command ?? '';

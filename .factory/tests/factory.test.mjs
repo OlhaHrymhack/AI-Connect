@@ -235,6 +235,18 @@ test('14 changes to protected artifacts are detected and block completion', () =
   assert.match(f.finish('T-001').out, /SPEC\.md modified/);
 });
 
+test('anti-loop: a role cannot be rerun endlessly for one task', () => {
+  const f = fixture();
+  f.ok(f.F('start', 'T-001'));
+  const call = { tool_name: 'Agent', tool_input: { subagent_type: 'reviewer', prompt: 'review' } };
+  for (let i = 0; i < 4; i++) {
+    f.ok(f.hook('guard', call));
+    f.ok(f.hook('trace', { hook_event_name: 'PreToolUse', tool_use_id: `t${i}`, ...call }));
+  }
+  assert.equal(f.hook('guard', call).code, 2);
+  assert.equal(f.hook('guard', { ...call, tool_input: { subagent_type: 'qa' } }).code, 0);
+});
+
 test('15 guard: secrets, protected files, append-only docs, forbidden commands, role limits', () => {
   const f = fixture();
   f.write('docs/decisions.md', 'ADR-1\n');
@@ -323,7 +335,7 @@ test('18 task status lives only in state.json', () => {
   assert.doesNotMatch(f.read('docs/TASKS.md'), /\b(DONE|IN_PROGRESS|REVIEWING)\b/);
   assert.ok(f.read('docs/now.md').split('\n').length <= 40);
   const tasks = fs.readFileSync(path.join(REPO, 'docs/TASKS.md'), 'utf8');
-  assert.doesNotMatch(tasks, /Status:/i);
+  assert.doesNotMatch(tasks, /^\s*(- )?\**Status\**\s*:/im); // no status field per task
 });
 
 test('prompt tracing records metadata and redacts secrets', () => {

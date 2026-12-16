@@ -73,3 +73,19 @@ Append-only.
 - Reasoning: перевіряє справжні SDK, стрім і abort без mock-гілок у продукті.
 - Consequences: треба написати невеликий fake server; evals не є gate.
 - Related tasks: backlog ще не створений.
+
+## ADR-010 (2026-12-16): Nuxt 4 замість Nuxt 3 (погоджено власницею; замінює частину ADR-002)
+- Context: Nuxt 3 з 31.07.2026 не отримує виправлень безпеки.
+- Decision: Nuxt 4 зі стандартною структурою `app/`; FSD-шари `src/` лишаються в корені.
+- Alternatives: Nuxt 3; комерційна extended support.
+- Reasoning: підтримувана версія без додаткової вартості.
+- Consequences: SPEC §2 оновлено; версії перевіряються в T-001.
+- Related tasks: T-001.
+
+## ADR-011 (2026-12-16): Ліміти проти зациклення та витрачання токенів (замінює числа ADR-006)
+- Context: власниця вимагає ліміти, щоб тестування не з'їло бюджет і нічого не зациклилось.
+- Decision: переклад до 1200 output tokens, Copilot 300; глобально 30/год і 100/добу; тести лише з fake OpenAI; eval до 10 запитів; reconnect до 10 спроб; фабрика: 2 repair cycles, 4 запуски ролі на задачу, maxTurns агентів, timeout команд 5 хв; api.openai.com не в allowlist sandbox.
+- Alternatives: лише ліміти SPEC; покладатися на ліміт у кабінеті OpenAI.
+- Reasoning: обмеження діють у коді, а не лише в інструкціях.
+- Consequences: live-перевірки й eval запускає власниця; ліміт витрат у OpenAI все одно потрібен.
+- Related tasks: T-001, T-004, T-008, T-009, T-013.

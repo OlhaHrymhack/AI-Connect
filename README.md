@@ -44,6 +44,8 @@ Lean Software Factory на Claude Code + (згодом) продукт AI Connec
 - Ненастроєна обов'язкова команда (`commands` у `.factory/config.json`) = `NOT_RUN`, gate не проходить.
 - Evidence прив'язане до hash коду (все, крім `docs/` та runtime-файлів), конфігурації та визначення задачі.
 - Максимум 2 repair cycles, далі `BLOCKED`.
+- Проти зациклення: не більше 4 запусків однієї ролі на задачу, `maxTurns` в агентів, timeout команди 5 хв.
+- Проти витрат на AI: тести лише з fake OpenAI, `api.openai.com` не в allowlist sandbox, ліміти продукту в `docs/decisions.md` (ADR-011).
 - Review/QA evidence записує hook `SubagentStop`; verdict обчислюється з findings.
 - Повторний `approve` потрібен після зміни захищених файлів (зокрема `SPEC.md`, `config.json`).
 
@@ -74,11 +76,11 @@ Lean Software Factory на Claude Code + (згодом) продукт AI Connec
 - Записуються user prompts від 40 символів; секрети редагуються за шаблонами (не гарантія). Репозиторій публічний, тому `docs/prompts/{user,agents}` та `.factory/prompts/` у `.gitignore` і лишаються тільки локально. Щоб версіонувати їх, приберіть ці рядки.
 - Guard може помилково блокувати команду, що лише згадує `.env` чи захищений шлях поруч із `>`.
 - Виконання послідовне: одна активна задача.
-- Мережевий allowlist містить лише npm і GitHub; хостинг і завантаження браузерів Playwright додаються на bootstrap (зміна налаштувань потребує вашого погодження).
+- Мережевий allowlist містить лише npm і GitHub; локальні порти дозволені. Live-перевірки з OpenAI і хостингом виконує власниця.
 
 ## Перевірено
 
-**Selftests (22, fixtures + mock deploy):** вибір задач, залежності, переходи, DONE без evidence, failed tests/review/security, stale evidence, repair limit, blocked/незалежні задачі, recovery, protected artifacts, guard, release/post-deploy/rollback, відсутність дублювання стану, редакція секретів.
+**Selftests (23, fixtures + mock deploy):** вибір задач, залежності, переходи, DONE без evidence, failed tests/review/security, stale evidence, repair limit, blocked/незалежні задачі, recovery, protected artifacts, guard, release/post-deploy/rollback, відсутність дублювання стану, редакція секретів.
 
 **Реальний Claude Code 2.1.348 (headless, одноразова копія, 2026-12-16):** блокування hook'ом, sandbox deny запису й мережі, непряме читання `.env`, запуск reviewer і запис evidence hook'ом, trace промптів, selftests усередині sandbox.
 

@@ -3,7 +3,8 @@
   "executionMode": "autonomous",
   "model": "sonnet",
   "retryLimit": 2,
-  "commandTimeoutMs": 600000,
+  "commandTimeoutMs": 300000,
+  "maxAgentRunsPerTask": 4,
   "riskPolicies": {
     "FAST": { "checks": ["lint"], "review": false, "qa": false },
     "BALANCED": { "checks": ["typecheck", "lint", "test"], "review": true, "qa": false },
@@ -12,14 +13,21 @@
   "releaseChecks": ["typecheck", "lint", "test", "build", "security", "e2e"],
   "commands": {
     "selftest": "node --test .factory/tests/*.test.mjs",
-    "typecheck": null,
-    "lint": null,
-    "test": null,
-    "build": null,
-    "security": null,
-    "e2e": null
+    "typecheck": "pnpm run typecheck",
+    "lint": "pnpm run lint",
+    "test": "pnpm run test",
+    "build": "pnpm run build",
+    "security": "pnpm run security",
+    "e2e": "pnpm run e2e"
   },
-  "deployment": { "target": null, "url": null, "deploy": null, "healthcheck": null, "smoke": null, "rollback": null },
+  "deployment": {
+    "target": "render",
+    "url": null,
+    "deploy": "node scripts/deploy.mjs deploy",
+    "healthcheck": "node scripts/healthcheck.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "rollback": "node scripts/deploy.mjs rollback"
+  },
   "approvalPolicy": {
     "once": ["scope", "architecture", "backlog", "deployment target", "branch policy", "budget", "external permissions"],
     "again": ["requirement change", "architecture change", "factory rules", "budget overrun", "new permissions", "destructive operation", "missing credentials"]

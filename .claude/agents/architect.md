@@ -3,6 +3,7 @@ name: architect
 description: System design, API contracts, ADRs and architectural blockers. Use at bootstrap or for significant architecture questions only.
 tools: Read, Grep, Glob, Write, Edit
 model: sonnet
+maxTurns: 40
 skills:
   - planning
 ---

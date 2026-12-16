@@ -1,9 +1,9 @@
 # Architecture
 
-Джерело вимог: [[SPEC]]. Рішення: [[decisions]] (ADR-002…009). Стек, команди, деплой, відкриті питання: [[project]].
+Джерело вимог: [[SPEC]]. Рішення: [[decisions]] (ADR-002…011). Стек, команди, деплой, відкриті питання: [[project]].
 
 ## 1. Огляд
-Один Nuxt 3 застосунок (Vue UI + Nitro), один Node-процес, стан у пам'яті. Медіа йде напряму між браузерами або через TURN, не через Nitro.
+Один Nuxt 4 застосунок (Vue UI + Nitro), один Node-процес, стан у пам'яті. Медіа йде напряму між браузерами або через TURN, не через Nitro.
 
 ```
 Browser A <== WebRTC (P2P / TURN) ==> Browser B
@@ -16,8 +16,8 @@ Browser A <== WebRTC (P2P / TURN) ==> Browser B
 
 ## 2. Модулі
 ```
-app.vue, assets/css/main.css      # theme tokens
-pages/{index,room/[id],demo}.vue  # лише композиція widgets
+app/app.vue, app/assets/css/main.css   # theme tokens
+app/pages/{index,room/[id],demo}.vue   # лише композиція widgets
 src/widgets/{video-room,chat,copilot,metrics-panel}
 src/features/{room-entry,call,messaging,copilot-stream}   # composables: useRoomSocket, useWebRtc, useCopilot
 src/entities/{room,participant,message}   # Pinia room store, картки
@@ -90,8 +90,8 @@ URL без параметрів. Перше повідомлення протя�
 
 ## 11. AI-виклики та метрики
 - Лише `server/services/ai`. `instructions` — системні правила; повідомлення передаються як JSON-дані в `input` з вказівкою не виконувати команди з них. Tools немає. `store:false`.
-- `max_output_tokens: 300`, загальний timeout 20 с, `maxRetries: 0`. Один `AbortSignal` (timeout ∪ disconnect клієнта `res.on('close')` ∪ видалення кімнати) йде в SDK і скасовує upstream.
-- Модель з env; якщо reasoning-модель — мінімальний reasoning effort (reasoning tokens входять у ліміт 300).
+- `max_output_tokens`: переклад 1200, Copilot 300; загальний timeout 20 с, `maxRetries: 0`. Один `AbortSignal` (timeout ∪ disconnect клієнта `res.on('close')` ∪ видалення кімнати) йде в SDK і скасовує upstream.
+- Модель з env; якщо reasoning-модель — мінімальний reasoning effort (reasoning tokens входять у ліміт).
 - Метрики на кімнату: requests, errors, avg latency, TTFT (стрім), input/output tokens. Cost = tokens × тарифи з env; немає тарифу або usage → `N/A`. Скасовані запити без usage не оцінюються. Жодних вигаданих чисел з макетів.
 
 ## 12. Ліміти (усі на сервері)
@@ -99,7 +99,8 @@ URL без параметрів. Перше повідомлення протя�
 |---|---|---|
 | Повідомлення / кімната / TTL | 1000 симв. / 100 / 60 хв | SPEC |
 | AI на учасника / кімнату (переклад, retry, copilot) | 10/хв / 50 | SPEC |
-| AI глобально | 200/год (env) | пропозиція, Q4 |
+| AI глобально | 30/год і 100/добу (env) | SPEC §7, ADR-011 |
+| Eval за запуск / reconnect клієнта | 10 запитів / 10 спроб | ADR-011 |
 | Створення кімнат на IP / живих кімнат | 5 за 10 хв / 50 | пропозиція, Q4 |
 | Join на IP | 20/хв | пропозиція, Q4 |
 
