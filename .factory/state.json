@@ -55,15 +55,29 @@
       "commit": "9026f635fd74b5c7ac864a4a4296bc4de4a5ae4c"
     },
     "T-004": {
+      "status": "DONE",
+      "attempts": 1,
+      "evidence": [
+        ".factory/evidence/tasks/T-004-verify-20261216T165020832Z-ce3086.json",
+        ".factory/evidence/reviews/T-004-review-20261216T165151994Z-29625b.json",
+        ".factory/evidence/tasks/T-004-verify-20261216T165312490Z-752a43.json",
+        ".factory/evidence/reviews/T-004-review-20261216T165739277Z-2947cb.json",
+        ".factory/evidence/tasks/T-004-verify-20261216T170332939Z-c64796.json",
+        ".factory/evidence/reviews/T-004-review-20261216T170358732Z-fcb598.json",
+        ".factory/evidence/qa/T-004-qa-20261216T170738149Z-a9734b.json"
+      ],
+      "updatedAt": "2026-12-16T17:08:45.527Z",
+      "taskHash": "710ef10da5a7f256",
+      "minRisk": "STRONG",
+      "baseRevision": "374f8890dcd91f4ba707fa16009344fa9fd0395f",
+      "nextAction": null,
+      "commit": "baec33fb1479ce5a82dee8fc8da94730fd886d15"
+    },
+    "T-005": {
       "status": "READY",
       "attempts": 0,
       "evidence": [],
-      "updatedAt": "2026-12-16T16:46:02.221Z"
-    },
-    "T-005": {
-      "status": "BACKLOG",
-      "attempts": 0,
-      "evidence": []
+      "updatedAt": "2026-12-16T17:08:45.533Z"
     },
     "T-006": {
       "status": "BACKLOG",
@@ -71,14 +85,16 @@
       "evidence": []
     },
     "T-007": {
-      "status": "BACKLOG",
+      "status": "READY",
       "attempts": 0,
-      "evidence": []
+      "evidence": [],
+      "updatedAt": "2026-12-16T17:08:45.533Z"
     },
     "T-008": {
-      "status": "BACKLOG",
+      "status": "READY",
       "attempts": 0,
-      "evidence": []
+      "evidence": [],
+      "updatedAt": "2026-12-16T17:08:45.533Z"
     },
     "T-009": {
       "status": "BACKLOG",
@@ -111,7 +127,7 @@
       "evidence": []
     }
   },
-  "updatedAt": "2026-12-16T16:46:02.221Z",
-  "lastResult": "T-003: DONE",
-  "lastHandoff": "handoffs/T-003"
+  "updatedAt": "2026-12-16T17:08:45.533Z",
+  "lastResult": "T-004: DONE",
+  "lastHandoff": "handoffs/T-004"
 }

@@ -1,0 +1,55 @@
+{
+  "runId": "20261216T170738149Z-a9734b",
+  "id": "T-004",
+  "gate": "qa",
+  "timestamp": "2026-12-16T17:07:38.149Z",
+  "sourceHash": "e175cffb1e2107e9",
+  "configHash": "4d941f88662b099f",
+  "revision": "374f8890dcd91f4ba707fa16009344fa9fd0395f",
+  "result": "PASS",
+  "taskHash": "710ef10da5a7f256",
+  "report": {
+    "taskId": "T-004",
+    "sourceHash": "e175cffb1e2107e9",
+    "verdict": "PASS",
+    "environment": "Inspected Chromium Playwright run 2026-12-16T17:06:46Z (18 passed, zero skips or flakes), assertions and screenshots. Independently ran 49 realtime and room client unit tests. No separate console capture or accessibility audit.",
+    "scenarios": [
+      {
+        "name": "Room admission",
+        "expected": "Copy link, admit guest, reject third participant",
+        "actual": "Clipboard matched room URL, guest saw entry form, waiting changed to connected, third refused.",
+        "result": "PASS"
+      },
+      {
+        "name": "Chat and reload",
+        "expected": "One copy per browser, escaped HTML, 1000 character limit, history retained",
+        "actual": "Both contexts showed two messages, markup stayed inert, maxlength was 1000, guest reloaded connected with two messages.",
+        "result": "PASS"
+      },
+      {
+        "name": "Recovery",
+        "expected": "Bound retries, stop on terminal closes, prevent duplicate delivery",
+        "actual": "Browser offline and recovery passed on both sides, replaced tab alerted. Unit tests confirmed ten attempts at 1–10 s, manual retry, 4001/4004/4009 stop and replay after history eviction.",
+        "result": "PASS"
+      },
+      {
+        "name": "Consent",
+        "expected": "Visible toggle persists across reload",
+        "actual": "ON persisted, OFF cleared checkbox and label.",
+        "result": "PASS"
+      },
+      {
+        "name": "Responsive layout",
+        "expected": "No overflow at 375 or 1440 px",
+        "actual": "Both screenshots show wrapped 40-character name and 300-character message, input and send visible on the full page. Browser reported zero horizontal overflow.",
+        "result": "PASS"
+      }
+    ],
+    "defects": [],
+    "artifacts": [
+      "test-results/e2e.json",
+      "test-results/screens/room-375.png",
+      "test-results/screens/room-1440.png"
+    ]
+  }
+}
