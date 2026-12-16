@@ -111,15 +111,26 @@
       "updatedAt": "2026-12-16T17:08:45.533Z"
     },
     "T-008": {
+      "status": "DONE",
+      "attempts": 1,
+      "evidence": [
+        ".factory/evidence/tasks/T-008-verify-20261216T202348981Z-68f360.json",
+        ".factory/evidence/reviews/T-008-review-20261216T202442184Z-bc4bcd.json",
+        ".factory/evidence/tasks/T-008-verify-20261216T211621409Z-3a1db0.json",
+        ".factory/evidence/reviews/T-008-review-20261216T211654400Z-c5ca19.json"
+      ],
+      "updatedAt": "2026-12-16T21:18:12.153Z",
+      "taskHash": "9ae13967bd985e20",
+      "minRisk": "STRONG",
+      "baseRevision": "4543fd0f89ce33537985606d9ef02da800165103",
+      "nextAction": null,
+      "commit": "ab73feaccbddf78fc017662372ca9d75c7cacd11"
+    },
+    "T-009": {
       "status": "READY",
       "attempts": 0,
       "evidence": [],
-      "updatedAt": "2026-12-16T17:08:45.533Z"
-    },
-    "T-009": {
-      "status": "BACKLOG",
-      "attempts": 0,
-      "evidence": []
+      "updatedAt": "2026-12-16T21:18:12.154Z"
     },
     "T-010": {
       "status": "BACKLOG",
@@ -147,7 +158,7 @@
       "evidence": []
     }
   },
-  "updatedAt": "2026-12-16T19:44:53.643Z",
-  "lastResult": "T-006: DONE",
-  "lastHandoff": "handoffs/T-006"
+  "updatedAt": "2026-12-16T21:18:12.154Z",
+  "lastResult": "T-008: DONE",
+  "lastHandoff": "handoffs/T-008"
 }

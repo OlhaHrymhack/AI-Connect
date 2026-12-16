@@ -1,0 +1,30 @@
+{
+  "runId": "20261216T202442184Z-bc4bcd",
+  "id": "T-008",
+  "gate": "review",
+  "timestamp": "2026-12-16T20:24:42.184Z",
+  "sourceHash": "97ba73cc9294f69e",
+  "configHash": "4d941f88662b099f",
+  "revision": "4543fd0f89ce33537985606d9ef02da800165103",
+  "result": "FAIL",
+  "taskHash": "9ae13967bd985e20",
+  "report": {
+    "taskId": "T-008",
+    "sourceHash": "97ba73cc9294f69e",
+    "verdict": "FAIL",
+    "findings": [
+      {
+        "severity": "HIGH",
+        "file": "src/features/messaging/controller.ts:57",
+        "explanation": "The outbox stores only text and ID. If a user sends with consent OFF, the frame is rate-limited, and the user enables consent before the delayed flush, the server receives the old text with consent ON and automatically sends it to OpenAI. The same problem occurs if consent is revoked and regranted while a message is pending. This violates the requirement that later consent must never unlock older messages.",
+        "fix": "Capture the author's consent when queuing each message, permanently clear that permission on revocation for pending items, and preserve it on every resend. The server must require both the message permission and current authenticated author consent before setting aiAllowed or planning a translation. Add regression tests covering delayed flush and revoke/regrant."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": "tests/integration/translate.test.ts:47",
+        "explanation": "The timeout assertion uses an already-aborted signal. It would still pass if the 20-second deadline were removed or if in-flight requests ignored cancellation.",
+        "fix": "Use a delayed local fake response and exercise the deadline after the server receives the request. Assert failed:timeout, upstream cancellation and exactly one request."
+      }
+    ]
+  }
+}
