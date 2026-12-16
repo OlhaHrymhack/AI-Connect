@@ -16,10 +16,13 @@ interface Session {
   authTimer: ReturnType<typeof setTimeout>
   member?: { roomId: string, participantId: string }
   throttled?: boolean
+  lastSeen: number
 }
 
 export function createRealtime({ store }: { store: RoomStore }) {
   const sessions = new Map<string, Session>()
+  // Keep only IDs beyond the visible history. A peer cannot evict the sender's receipts.
+  const receipts = new WeakMap<Participant, Set<string>>()
   const events = createRateLimiter(LIMITS.eventsPerWindow, LIMITS.eventWindowMs)
 
   const emit = (session: Session, event: ServerEvent) => session.connection.send(JSON.stringify(event))
@@ -87,6 +90,13 @@ export function createRealtime({ store }: { store: RoomStore }) {
     const repeated = room.messages.find(m => m.senderId === sender.id && m.clientMessageId === event.clientMessageId)
     if (repeated) return emit(session, { type: 'chat:message', message: repeated })
 
+    const ids = receipts.get(sender) ?? new Set<string>()
+    if (ids.has(event.clientMessageId))
+      return emit(session, { type: 'chat:ack', clientMessageId: event.clientMessageId })
+    ids.add(event.clientMessageId)
+    if (ids.size > LIMITS.maxReceiptsPerSender) ids.delete(ids.values().next().value!)
+    receipts.set(sender, ids)
+
     const message: ChatMessage = {
       id: randomUUID(),
       clientMessageId: event.clientMessageId,
@@ -111,6 +121,8 @@ export function createRealtime({ store }: { store: RoomStore }) {
     switch (event.type) {
       case 'auth':
         return fail(session, 'INVALID', 'Already authenticated.')
+      case 'ping':
+        return emit(session, { type: 'pong' })
       case 'chat:send':
         return chat(session, room, sender, event)
       case 'consent:update':
@@ -135,6 +147,7 @@ export function createRealtime({ store }: { store: RoomStore }) {
         return connection.close(CLOSE.tryLater, 'busy')
       const session: Session = {
         connection,
+        lastSeen: Date.now(),
         authTimer: setTimeout(() => end(session, CLOSE.auth, 'auth timeout'), LIMITS.authTimeoutMs),
       }
       sessions.set(connection.id, session)
@@ -150,6 +163,7 @@ export function createRealtime({ store }: { store: RoomStore }) {
         return
       }
       session.throttled = false
+      session.lastSeen = Date.now()
       const event = parse(raw)
       if (event) return handle(session, event)
       return session.member ? fail(session, 'INVALID', 'The event is not valid.') : end(session, CLOSE.auth, 'auth required')
@@ -158,8 +172,12 @@ export function createRealtime({ store }: { store: RoomStore }) {
     closed: drop,
 
     sweep() {
-      for (const session of [...sessions.values()])
-        if (session.member && !store.get(session.member.roomId)) expire(session)
+      for (const session of [...sessions.values()]) {
+        if (!session.member) continue
+        if (!store.get(session.member.roomId)) expire(session)
+        // A half-open connection would otherwise keep the participant online.
+        else if (Date.now() - session.lastSeen > LIMITS.idleMs) end(session, CLOSE.tryLater, 'idle')
+      }
       store.sweep()
       events.sweep()
     },

@@ -10,9 +10,15 @@ export const LIMITS = {
   maxBodyBytes: 8 * 1024,
   messageLength: 1000,
   maxMessages: 100,
+  maxReceiptsPerSender: 1024,
   maxFrameBytes: 64 * 1024,
   eventsPerWindow: 100,
   eventWindowMs: 10 * 1000,
   authTimeoutMs: 5000,
   maxPendingSockets: 100,
+  pingMs: 20 * 1000,
+  /** Longer than a throttled background tab needs between two pings. */
+  idleMs: 90 * 1000,
+  reconnectAttempts: 10,
+  reconnectMaxDelayMs: 10 * 1000,
 } as const

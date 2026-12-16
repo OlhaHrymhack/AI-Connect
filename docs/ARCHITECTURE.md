@@ -49,10 +49,11 @@ tests/{unit,integration,e2e,evals}
 URL без параметрів. Перше повідомлення протягом 5 с: `{type:'auth', roomId, token}`, інакше close 4001. Discriminated union за `type`; відправника та кімнату визначає сервер за з'єднанням.
 
 - Client → server: `auth`, `chat:send {clientMessageId, text}`, `consent:update {consentToAi}`, `rtc:offer {sdp}`, `rtc:answer {sdp}`, `rtc:ice-candidate {candidate}`.
-- Server → client: `room:joined {self, participants, messages, metrics, iceServers, expiresAt}`, `room:participant-joined {participant}`, `room:participant-left {participantId}`, `room:consent-updated`, `room:metrics`, `chat:message {message}`, `chat:translation {messageId, status, text?, reason?}`, `rtc:*` (пересилається лише peer тієї ж кімнати), `error {code, message}`.
+- Server → client: `room:joined {self, participants, messages, metrics, iceServers, expiresAt}`, `room:participant-joined {participant}`, `room:participant-left {participantId}`, `room:consent-updated`, `room:metrics`, `chat:message {message}`, `chat:ack {clientMessageId}` (лише відправнику при повторі поза історією, до 1024 останніх ID на учасника), `chat:translation {messageId, status, text?, reason?}`, `rtc:*` (пересилається лише peer тієї ж кімнати), `error {code, message}`.
 - `auth`, `consent:update`, `room:consent-updated`, `room:metrics` доповнюють перелік SPEC §6.
 - Close: 4001 auth, 4004 кімната прострочена, 4009 з'єднання замінене новим. Після цих кодів reconnect не робиться, інакше backoff 1–10 с.
 - Ліміти сокета: кадр до 64 KB, 100 подій за 10 с.
+- Heartbeat: клієнт шле `ping` кожні 20 с, сервер відповідає `pong`. Сокет, що мовчить 90 с, закривається 1013 (reconnect дозволено).
 
 ## 5. SSE `/api/ai/assistant`
 `event: start {requestId}` → `delta {text}`* → `done {usage, ttftMs, latencyMs, costUsd|null}` або `error {code, message}`. Помилки до старту стріму — звичайний JSON. Клієнт: `fetch` + `ReadableStream`, парсер буферизує неповні chunks (UTF-8 `stream:true`, `\r\n`), `AbortController` для cancel, unmount і leave.

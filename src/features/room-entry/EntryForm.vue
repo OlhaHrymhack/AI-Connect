@@ -27,6 +27,8 @@ function send() {
 
 <template>
   <form class="flex flex-col gap-4" novalidate @submit.prevent="send">
+    <!-- Nothing typed before hydration would survive it. -->
+    <fieldset class="contents" :disabled="!mounted">
     <label class="flex flex-col gap-1">
       <span class="label">Your Display Name</span>
       <input
@@ -65,5 +67,6 @@ function send() {
     <p v-if="error" role="alert" class="rounded-sm border border-danger px-3 py-2 text-sm text-danger">{{ error }}</p>
 
     <button type="submit" class="cta" :disabled="pending || !mounted">{{ pending ? '…' : submitLabel }}</button>
+    </fieldset>
   </form>
 </template>

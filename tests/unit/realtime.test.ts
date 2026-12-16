@@ -153,6 +153,21 @@ describe('chat', () => {
     expect(host.of('chat:message')).toHaveLength(3)
   })
 
+  it('acknowledges a retry after history eviction without delivering it again', () => {
+    const r = setup().room()
+    const host = r.enter(r.host)
+    const guest = r.enter(r.guest)
+    host.send(chat('one', 'lost-echo'))
+    host.drop()
+    vi.advanceTimersByTime(LIMITS.eventWindowMs)
+    for (let i = 0; i < LIMITS.maxMessages; i++) guest.send(chat(String(i)))
+    const again = r.enter(r.host)
+    expect(again.of('room:joined')[0]?.messages.some(m => m.clientMessageId === 'lost-echo')).toBe(false)
+    again.send(chat('one', 'lost-echo'))
+    expect(guest.of('chat:message')).toHaveLength(LIMITS.maxMessages + 1)
+    expect(again.of('chat:ack')).toEqual([{ type: 'chat:ack', clientMessageId: 'lost-echo' }])
+  })
+
   it('keeps the last 100 messages', () => {
     const { room } = setup()
     const r = room()
@@ -250,6 +265,21 @@ describe('limits and lifetime', () => {
     expect(host.of('chat:message')).toHaveLength(1)
     vi.advanceTimersByTime(LIMITS.authTimeoutMs)
     expect(socket().closed).toEqual([])
+  })
+
+  it('answers ping and drops a connection that stays silent', () => {
+    const { room, realtime } = setup()
+    const r = room()
+    const host = r.enter(r.host)
+    const guest = r.enter(r.guest)
+    vi.advanceTimersByTime(LIMITS.idleMs)
+    host.send({ type: 'ping' })
+    expect(host.of('pong')).toHaveLength(1)
+    vi.advanceTimersByTime(1)
+    realtime.sweep()
+    expect(guest.closed).toEqual([1013])
+    expect(host.closed).toEqual([])
+    expect(host.of('room:participant-left')).toHaveLength(1)
   })
 
   it('closes sockets with 4004 and forgets the room after the TTL', () => {

@@ -13,6 +13,7 @@ export const ClientEventSchema = z.discriminatedUnion('type', [
     text: z.string().max(LIMITS.messageLength).refine(text => text.trim().length > 0),
   }),
   z.object({ type: z.literal('consent:update'), consentToAi: z.boolean() }),
+  z.object({ type: z.literal('ping') }),
 ])
 export type ClientEvent = z.infer<typeof ClientEventSchema>
 
@@ -50,6 +51,8 @@ export const ServerEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('room:participant-left'), participantId: z.string() }),
   z.object({ type: z.literal('room:consent-updated'), participantId: z.string(), consentToAi: z.boolean() }),
   z.object({ type: z.literal('chat:message'), message: ChatMessageSchema }),
+  z.object({ type: z.literal('chat:ack'), clientMessageId: z.string() }),
+  z.object({ type: z.literal('pong') }),
   z.object({ type: z.literal('error'), code: z.enum(['INVALID', 'RATE_LIMITED']), message: z.string() }),
 ])
 export type ServerEvent = z.infer<typeof ServerEventSchema>

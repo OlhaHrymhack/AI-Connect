@@ -1,0 +1,63 @@
+<script setup lang="ts">
+import { LIMITS } from '../../../shared/contracts/limits'
+import type { RoomState } from '../../entities/room/model'
+
+const props = defineProps<{ state: RoomState, online: boolean }>()
+const emit = defineEmits<{ send: [text: string] }>()
+
+const draft = ref('')
+const list = useTemplateRef<HTMLElement>('list')
+const name = (id: string) => props.state.participants.find(p => p.id === id)?.name ?? '—'
+const time = (at: number) => new Date(at).toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' })
+
+// The history is capped, so its length stops changing: watch the newest entry instead.
+watch(() => `${props.state.messages.at(-1)?.id}:${props.state.pending.length}`, async () => {
+  await nextTick()
+  list.value?.scrollTo({ top: list.value.scrollHeight })
+})
+
+function submit() {
+  if (!props.online || !draft.value.trim()) return
+  emit('send', draft.value)
+  draft.value = ''
+}
+</script>
+
+<template>
+  <section class="panel flex h-[70dvh] min-h-96 min-w-0 flex-col gap-3" aria-label="Чат">
+    <p class="label text-accent">// CHAT</p>
+    <ol ref="list" class="flex flex-1 flex-col gap-3 overflow-y-auto" aria-live="polite">
+      <li v-if="!state.messages.length && !state.pending.length" class="text-sm text-muted">Повідомлень ще немає.</li>
+      <li
+        v-for="message in state.messages"
+        :key="message.id"
+        data-testid="message"
+        class="max-w-[85%] rounded-sm border border-line px-3 py-2"
+        :class="message.senderId === state.selfId ? 'self-end bg-accent-deep' : 'self-start bg-well'"
+      >
+        <p class="label wrap-anywhere">{{ message.senderId === state.selfId ? 'Ви' : name(message.senderId) }} · {{ time(message.sentAt) }}</p>
+        <p class="wrap-anywhere whitespace-pre-wrap">{{ message.text }}</p>
+      </li>
+      <li
+        v-for="item in state.pending"
+        :key="item.clientMessageId"
+        class="max-w-[85%] self-end rounded-sm border border-dashed border-line px-3 py-2 opacity-60"
+      >
+        <p class="label">Надсилається…</p>
+        <p class="wrap-anywhere whitespace-pre-wrap">{{ item.text }}</p>
+      </li>
+    </ol>
+    <p v-if="state.notice" role="status" class="text-sm text-danger">{{ state.notice }}</p>
+    <form class="flex gap-2" @submit.prevent="submit">
+      <input
+        v-model="draft"
+        class="field min-w-0 flex-1"
+        aria-label="Повідомлення"
+        autocomplete="off"
+        placeholder="Напишіть повідомлення"
+        :maxlength="LIMITS.messageLength"
+      >
+      <button type="submit" class="cta w-auto" :disabled="!online || !draft.trim()">Send</button>
+    </form>
+  </section>
+</template>
