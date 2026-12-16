@@ -1,0 +1,42 @@
+{
+  "runId": "20261216T164224134Z-7ec63e",
+  "id": "T-003",
+  "gate": "review",
+  "timestamp": "2026-12-16T16:42:24.134Z",
+  "sourceHash": "c8fa7a173e73ac8a",
+  "configHash": "4d941f88662b099f",
+  "revision": "03e4496743a0f06d19e81647b6f4c0ed662eb25d",
+  "result": "FAIL",
+  "taskHash": "7be96f1bdb26a197",
+  "report": {
+    "taskId": "T-003",
+    "sourceHash": "c8fa7a173e73ac8a",
+    "verdict": "FAIL",
+    "findings": [
+      {
+        "severity": "HIGH",
+        "file": "server/utils/socketPath.ts:6",
+        "explanation": "A backslash in the Host header bypasses the fix. For `GET /ws` with `Host: a\\b`, the URL is `http://a\\b/ws`. isSocketPath treats `a\\b` as the authority and returns true, so the global upgrade hook allows it. h3 resolves hooks with ufo parseURL, which converts `\\` to `/`, giving pathname `/b/ws`. That matches the catch-all renderer, whose hooks are {}. The handshake completes with no Origin check, auth timeout, pending cap or event budget, and the socket is never closed. Any unauthenticated non-browser client can accumulate sockets until the single process runs out of memory or file descriptors, losing all in-memory rooms. Confirmed by static reading of the built nitro.mjs, not run.",
+        "fix": "Fail closed with a strict allowlist over the whole URL instead of stripping the authority, for example /^https?:\\/\\/(\\[[0-9a-f:.]+\\]|[a-z0-9._-]+)(:\\d+)?\\/ws(\\?[^#]*)?$/i. Alternatively, decide with the same parser the router uses (ufo parseURL(url).pathname === '/ws', with ufo added as a direct dependency). Add unit cases such as 'http://a\\\\b/ws'. Add an e2e test that sends `Host: a\\b` to /ws both without Origin and with a foreign Origin and expects no 101. Make sure it fails before the fix."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": "server/services/realtime.ts:133",
+        "explanation": "The pending cap does not bound real sockets and can lock out legitimate users. end() and the 1013 refusal remove or never add the session, then call a graceful close. A client that ignores the close frame keeps the TCP socket until the ws close timeout (about 30 s), uncounted. Separately, the cap is global and Origin is trivial to forge outside a browser. One client holding 100 unauthenticated sockets and renewing them every 5 s makes every legitimate connection, including reconnects, close with 1013.",
+        "fix": "Terminate the socket for auth failure, auth timeout and busy (or terminate shortly after close), and add a per-IP pending limit if the client IP is trustworthy. If deferred, record it as an accepted risk in the handoff."
+      },
+      {
+        "severity": "LOW",
+        "file": "server/services/realtime.ts:145",
+        "explanation": "Every rate-limited frame still gets an error reply. A token holder who floods without reading makes the server's send buffer grow without limit.",
+        "fix": "Send RATE_LIMITED once per window, or close with 1013 after repeated excess."
+      },
+      {
+        "severity": "LOW",
+        "file": "docs/handoffs/T-003.md:6",
+        "explanation": "The handoff says only /ws can be upgraded. That is not true while the Host bypass exists, and it does not warn that the hook and the router parse the URL differently.",
+        "fix": "Update the note after the fix, stating the parser-parity requirement and the Host header cases that are tested."
+      }
+    ]
+  }
+}

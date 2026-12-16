@@ -24,7 +24,7 @@ src/entities/{room,participant,message}   # Pinia room store, картки
 src/shared/{ui,api,lib}                   # fetch client, sseParser
 shared/contracts/{rest,ws,sse,limits}.ts  # Zod + типи + константи
 server/api/{health.get,rooms/index.post,rooms/[id]/join.post,ai/translate.post,ai/assistant.post}.ts
-server/routes/ws.ts
+server/plugins/websocket.ts
 server/services/{rooms,chat,signaling,limits,metrics}.ts
 server/services/ai/{openai,translate,assistant}.ts
 server/utils/{guard,config}.ts            # Origin, Bearer, client IP

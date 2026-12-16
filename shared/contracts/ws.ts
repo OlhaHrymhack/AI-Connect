@@ -1,0 +1,55 @@
+// WebSocket events, shared by the server and the client.
+import { z } from 'zod'
+import { LIMITS } from './limits'
+import { LanguageSchema } from './rest'
+
+export const CLOSE = { auth: 4001, expired: 4004, replaced: 4009, tryLater: 1013 } as const
+
+export const ClientEventSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('auth'), roomId: z.string().max(64), token: z.string().max(128) }),
+  z.object({
+    type: z.literal('chat:send'),
+    clientMessageId: z.string().min(1).max(64),
+    text: z.string().max(LIMITS.messageLength).refine(text => text.trim().length > 0),
+  }),
+  z.object({ type: z.literal('consent:update'), consentToAi: z.boolean() }),
+])
+export type ClientEvent = z.infer<typeof ClientEventSchema>
+
+export const PublicParticipantSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  language: LanguageSchema,
+  role: z.enum(['host', 'guest']),
+  consentToAi: z.boolean(),
+  online: z.boolean(),
+})
+export type PublicParticipant = z.infer<typeof PublicParticipantSchema>
+
+export const ChatMessageSchema = z.object({
+  id: z.string(),
+  clientMessageId: z.string(),
+  senderId: z.string(),
+  text: z.string(),
+  lang: LanguageSchema,
+  /** The sender's consent at the moment of sending. */
+  aiAllowed: z.boolean(),
+  sentAt: z.number(),
+})
+export type ChatMessage = z.infer<typeof ChatMessageSchema>
+
+export const ServerEventSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('room:joined'),
+    self: PublicParticipantSchema,
+    participants: z.array(PublicParticipantSchema),
+    messages: z.array(ChatMessageSchema),
+    expiresAt: z.number(),
+  }),
+  z.object({ type: z.literal('room:participant-joined'), participant: PublicParticipantSchema }),
+  z.object({ type: z.literal('room:participant-left'), participantId: z.string() }),
+  z.object({ type: z.literal('room:consent-updated'), participantId: z.string(), consentToAi: z.boolean() }),
+  z.object({ type: z.literal('chat:message'), message: ChatMessageSchema }),
+  z.object({ type: z.literal('error'), code: z.enum(['INVALID', 'RATE_LIMITED']), message: z.string() }),
+])
+export type ServerEvent = z.infer<typeof ServerEventSchema>

@@ -2,6 +2,7 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import { LIMITS } from '../../shared/contracts/limits'
 import type { Entry } from '../../shared/contracts/rest'
+import type { ChatMessage } from '../../shared/contracts/ws'
 
 export interface Participant extends Entry {
   id: string
@@ -13,6 +14,7 @@ export interface Room {
   id: string
   expiresAt: number
   participants: Participant[]
+  messages: ChatMessage[]
 }
 
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz234567'
@@ -44,7 +46,7 @@ export function createRoomStore(now: () => number = Date.now) {
       sweep()
       if (rooms.size >= LIMITS.maxLiveRooms) return null
       const participant = newParticipant(entry, 'host')
-      const room: Room = { id: newRoomId(), expiresAt: now() + LIMITS.roomTtlMs, participants: [participant] }
+      const room: Room = { id: newRoomId(), expiresAt: now() + LIMITS.roomTtlMs, participants: [participant], messages: [] }
       rooms.set(room.id, room)
       return { room, participant }
     },

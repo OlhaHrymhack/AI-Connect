@@ -8,4 +8,11 @@ export const LIMITS = {
   joinPerIp: 20,
   joinWindowMs: 60 * 1000,
   maxBodyBytes: 8 * 1024,
+  messageLength: 1000,
+  maxMessages: 100,
+  maxFrameBytes: 64 * 1024,
+  eventsPerWindow: 100,
+  eventWindowMs: 10 * 1000,
+  authTimeoutMs: 5000,
+  maxPendingSockets: 100,
 } as const
