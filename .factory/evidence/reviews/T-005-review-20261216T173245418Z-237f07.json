@@ -1,0 +1,30 @@
+{
+  "runId": "20261216T173245418Z-237f07",
+  "id": "T-005",
+  "gate": "review",
+  "timestamp": "2026-12-16T17:32:45.418Z",
+  "sourceHash": "2530c46195c70224",
+  "configHash": "4d941f88662b099f",
+  "revision": "7346ed7ccd97a8e055caec1ae5f3fc76381f2b6d",
+  "result": "PASS",
+  "taskHash": "6ad033f1d2958374",
+  "report": {
+    "taskId": "T-005",
+    "sourceHash": "2530c46195c70224",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "file": "src/features/messaging/useRoomSocket.ts:32",
+        "explanation": "A 4001 close stops local tracks, including when a valid participant hits the 5-second auth timeout. The existing «Спробувати ще раз» button calls only room.retry(). If authentication then succeeds, the participant silently stays receive-only despite previously granting camera and microphone access.",
+        "fix": "On explicit retry after unauthorized, await media.prepare() before reconnecting, guard against duplicate clicks and unmount, and test a 4001 followed by a successful join with local audio and video."
+      },
+      {
+        "severity": "LOW",
+        "file": "src/widgets/room/RoomView.vue:69",
+        "explanation": "The unmuted remote video relies entirely on autoplay. A participant who reloads with media permission denied may have neither active capture nor a user gesture, so playback can remain paused with no way to start it. Both receive-only tests enter via a click.",
+        "fix": "Handle rejected video.play() with a visible playback button and add a receive-only reload case, ideally under media controls in T-006."
+      }
+    ]
+  }
+}

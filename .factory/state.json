@@ -74,15 +74,24 @@
       "commit": "baec33fb1479ce5a82dee8fc8da94730fd886d15"
     },
     "T-005": {
+      "status": "DONE",
+      "attempts": 0,
+      "evidence": [
+        ".factory/evidence/tasks/T-005-verify-20261216T173151630Z-bf2850.json",
+        ".factory/evidence/reviews/T-005-review-20261216T173245418Z-237f07.json"
+      ],
+      "updatedAt": "2026-12-16T17:34:37.880Z",
+      "taskHash": "6ad033f1d2958374",
+      "minRisk": "STRONG",
+      "baseRevision": "7346ed7ccd97a8e055caec1ae5f3fc76381f2b6d",
+      "nextAction": null,
+      "commit": "b8e27aa7eded786df348d137951a0ebc560b17a3"
+    },
+    "T-006": {
       "status": "READY",
       "attempts": 0,
       "evidence": [],
-      "updatedAt": "2026-12-16T17:08:45.533Z"
-    },
-    "T-006": {
-      "status": "BACKLOG",
-      "attempts": 0,
-      "evidence": []
+      "updatedAt": "2026-12-16T17:34:37.881Z"
     },
     "T-007": {
       "status": "READY",
@@ -127,7 +136,7 @@
       "evidence": []
     }
   },
-  "updatedAt": "2026-12-16T17:08:45.533Z",
-  "lastResult": "T-004: DONE",
-  "lastHandoff": "handoffs/T-004"
+  "updatedAt": "2026-12-16T17:34:37.881Z",
+  "lastResult": "T-005: DONE",
+  "lastHandoff": "handoffs/T-005"
 }
