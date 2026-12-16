@@ -3,15 +3,15 @@ import { createRealtime, type Connection } from '../../server/services/realtime'
 import { createRoomStore } from '../../server/services/rooms'
 import { isSocketPath } from '../../server/utils/socketPath'
 import { LIMITS } from '../../shared/contracts/limits'
-import { ServerEventSchema, type ServerEvent } from '../../shared/contracts/ws'
+import { ServerEventSchema, type IceServer, type ServerEvent } from '../../shared/contracts/ws'
 
 beforeEach(() => { vi.useFakeTimers() })
 afterEach(() => { vi.useRealTimers() })
 
 let sequence = 0
-function setup() {
+function setup(iceServers?: () => Promise<IceServer[]>) {
   const store = createRoomStore()
-  const realtime = createRealtime({ store })
+  const realtime = createRealtime({ store, iceServers })
 
   const socket = () => {
     const events: ServerEvent[] = []
@@ -304,4 +304,62 @@ describe('limits and lifetime', () => {
     host.send(chat('too late'))
     expect(host.closed).toEqual([4004])
   })
+})
+
+describe('WebRTC relay', () => {
+  const offer = { type: 'rtc:offer', sdp: 'v=0' }
+  const answer = { type: 'rtc:answer', sdp: 'v=0' }
+  const ice = { type: 'rtc:ice-candidate', candidate: { candidate: 'candidate:1', sdpMid: '0' } }
+
+  it('rejects signaling before auth and prevents impersonation and cross-room routing', () => {
+    const { room, socket } = setup()
+    const stranger = socket()
+    stranger.send(offer)
+    expect(stranger.closed).toEqual([4001])
+    const a = room()
+    const b = room()
+    const host = a.enter(a.host)
+    const guest = a.enter(a.guest)
+    const other = b.enter(b.guest)
+    guest.send(offer)
+    host.send(answer)
+    expect(host.of('rtc:offer')).toHaveLength(0)
+    expect(guest.of('rtc:answer')).toHaveLength(0)
+    host.send({ ...offer, roomId: b.id })
+    guest.send(answer)
+    guest.send(ice)
+    expect(guest.of('rtc:offer')).toEqual([offer])
+    expect(host.of('rtc:answer')).toEqual([answer])
+    expect(host.of('rtc:ice-candidate')).toEqual([ice])
+    expect(other.of('rtc:offer')).toEqual([])
+    expect(host.of('room:joined')[0]?.iceServers[0]?.urls).toContain('stun:stun.cloudflare.com:3478')
+  })
+})
+
+it('shares a pending TURN request on replacement and never joins the stale socket', async () => {
+  const servers = [{ urls: ['turn:turn.cloudflare.com:3478'], username: 'temporary', credential: 'temporary' }]
+  const api = vi.fn(async () => servers)
+  const r = setup(api).room()
+  const first = r.enter(r.host)
+  const second = r.enter(r.host)
+  await vi.advanceTimersByTimeAsync(0)
+  expect(first.closed).toEqual([4009])
+  expect(first.of('room:joined')).toEqual([])
+  expect(second.of('room:joined')[0]?.iceServers).toEqual(servers)
+  expect(api).toHaveBeenCalledTimes(1)
+  r.enter(r.guest)
+  expect(api).toHaveBeenCalledTimes(2)
+})
+
+it('limits failed TURN requests and recovers on a later reconnect', async () => {
+  const api = vi.fn(async () => { throw new Error('offline') })
+  const r = setup(api).room()
+  const first = r.enter(r.host)
+  await vi.advanceTimersByTimeAsync(0)
+  expect(first.of('room:joined')[0]?.iceServers).toEqual([{ urls: ['stun:stun.cloudflare.com:3478'] }])
+  r.enter(r.host)
+  expect(api).toHaveBeenCalledTimes(1)
+  await vi.advanceTimersByTimeAsync(30001)
+  r.enter(r.host)
+  expect(api).toHaveBeenCalledTimes(2)
 })

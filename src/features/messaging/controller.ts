@@ -1,6 +1,6 @@
 // The room connection with its outbox and browser network events, free of the UI framework.
 import { LIMITS } from '../../../shared/contracts/limits'
-import type { ServerEvent } from '../../../shared/contracts/ws'
+import type { ServerEvent, Signal } from '../../../shared/contracts/ws'
 import type { Phase, RoomState } from '../../entities/room/model'
 import { createRoomSocket, type SocketLike } from './socket'
 
@@ -9,6 +9,7 @@ export function createRoomController(options: {
   auth: { roomId: string, token: string }
   state: () => RoomState
   apply: (event: ServerEvent) => void
+  onMediaEvent?: (event: ServerEvent, send: (signal: Signal) => void) => void
   onPhase: (phase: Phase) => void
   network: EventTarget
   createSocket?: (url: string) => SocketLike
@@ -21,6 +22,8 @@ export function createRoomController(options: {
     createSocket: options.createSocket,
     onPhase: options.onPhase,
     onEvent: (event) => {
+      options.onMediaEvent?.(event, signal => socket.send(signal))
+      if (event.type.startsWith('rtc:')) return
       options.apply(event)
       if (event.type === 'room:joined') flush()
       // A rejected frame is not named, so everything unconfirmed goes again; the server drops repeats.

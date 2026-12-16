@@ -11,7 +11,7 @@ const person = (id: string, over: Partial<PublicParticipant> = {}): PublicPartic
 const message = (id: string, senderId = 'me', clientMessageId = id): ChatMessage =>
   ({ id, clientMessageId, senderId, text: id, lang: 'uk', aiAllowed: false, sentAt: 0 })
 const joined = (participants = [person('me')], messages: ChatMessage[] = []): ServerEvent =>
-  ({ type: 'room:joined', self: participants[0]!, participants, messages, expiresAt: 1 })
+  ({ type: 'room:joined', iceServers: [], self: participants[0]!, participants, messages, expiresAt: 1 })
 
 describe('room model', () => {
   it('keeps one copy of a message and drops it from the outbox', () => {

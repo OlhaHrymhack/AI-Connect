@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRoomStore } from '../../entities/room/store'
+import { useWebRtc } from '../../features/call/useWebRtc'
 import { useRoomSocket } from '../../features/messaging/useRoomSocket'
 import ChatPanel from '../chat/ChatPanel.vue'
 import InvitePanel from './InvitePanel.vue'
@@ -9,7 +10,9 @@ const props = defineProps<{ access: RoomAccess }>()
 const emit = defineEmits<{ rejoin: [] }>()
 
 const store = useRoomStore()
-const { phase, status, send, setConsent, retry } = useRoomSocket(props.access)
+const call = useWebRtc()
+const { local, remote } = call
+const { phase, status, send, setConsent, retry } = useRoomSocket(props.access, call)
 
 const self = computed(() => store.state.participants.find(p => p.id === store.state.selfId))
 const peer = computed(() => store.state.participants.find(p => p.id !== store.state.selfId))
@@ -62,6 +65,28 @@ const reasons: Partial<Record<typeof phase.value, string>> = {
       </div>
 
       <template v-else>
+        <div v-if="local || remote" class="relative aspect-video overflow-hidden rounded-sm border border-line bg-black">
+          <video
+            v-if="remote"
+            data-testid="remote-video"
+            aria-label="Співрозмовник"
+            class="absolute inset-0 size-full object-contain"
+            :srcObject="remote"
+            autoplay
+            playsinline
+          />
+          <video
+            v-if="local"
+            data-testid="local-video"
+            aria-label="Ваше відео"
+            class="absolute -scale-x-100 object-cover"
+            :class="remote ? 'right-2 bottom-2 aspect-video w-1/3 rounded-sm border border-line' : 'inset-0 size-full'"
+            :srcObject="local"
+            muted
+            autoplay
+            playsinline
+          />
+        </div>
         <InvitePanel :room-id="access.roomId" />
         <label class="flex items-start gap-2 text-sm text-muted">
           <input

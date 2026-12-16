@@ -4,13 +4,14 @@ import { testAiEnv } from './tests/env'
 const APP = 'http://127.0.0.1:4310'
 const SPIKE = 'http://127.0.0.1:4311'
 // Rooms per IP are limited and every test comes from 127.0.0.1, so room-heavy specs get their own server.
+const CALL = 'http://127.0.0.1:4313'
 const CHAT = 'http://127.0.0.1:4312'
 
 const app = (url: string) => ({
   command: 'node .output/server/index.mjs',
   url: `${url}/api/health`,
   reuseExistingServer: false,
-  env: { ...testAiEnv(), HOST: '127.0.0.1', PORT: new URL(url).port, NUXT_ALLOWED_ORIGIN: url },
+  env: { ...testAiEnv(), NUXT_TURN_KEY_ID: '', NUXT_TURN_API_TOKEN: '', HOST: '127.0.0.1', PORT: new URL(url).port, NUXT_ALLOWED_ORIGIN: url },
 })
 
 export default defineConfig({
@@ -21,12 +22,22 @@ export default defineConfig({
   timeout: 30_000,
   use: { baseURL: APP },
   projects: [
-    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: 'chat.spec.ts' },
+    {
+      name: 'call',
+      testMatch: 'call.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: CALL,
+        launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
+      },
+    },
+    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: ['chat.spec.ts', 'call.spec.ts'] },
     { name: 'chat', use: { ...devices['Desktop Chrome'], baseURL: CHAT }, testMatch: 'chat.spec.ts' },
   ],
   webServer: [
     app(APP),
     app(CHAT),
+    app(CALL),
     {
       command: 'node tests/fixtures/spike/.output/server/index.mjs',
       url: `${SPIKE}/status`,

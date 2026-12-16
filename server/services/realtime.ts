@@ -1,7 +1,8 @@
 // Room events over an abstract connection; the WebSocket route is only transport.
 import { randomUUID } from 'node:crypto'
 import { LIMITS } from '../../shared/contracts/limits'
-import { CLOSE, ClientEventSchema, type ChatMessage, type ClientEvent, type PublicParticipant, type ServerEvent } from '../../shared/contracts/ws'
+import { CLOSE, ClientEventSchema, type ChatMessage, type ClientEvent, type IceServer, type PublicParticipant, type ServerEvent } from '../../shared/contracts/ws'
+import { stun } from './ice'
 import { createRateLimiter } from './rateLimit'
 import type { Participant, Room, RoomStore } from './rooms'
 
@@ -15,12 +16,15 @@ interface Session {
   connection: Connection
   authTimer: ReturnType<typeof setTimeout>
   member?: { roomId: string, participantId: string }
+  joining?: string
   throttled?: boolean
   lastSeen: number
 }
 
-export function createRealtime({ store }: { store: RoomStore }) {
+export function createRealtime({ store, iceServers }: { store: RoomStore, iceServers?: () => Promise<IceServer[]> }) {
   const sessions = new Map<string, Session>()
+  // A one-hour credential outlives this room. Share in-flight work across reconnects.
+  const credentials = new WeakMap<Participant, { request: Promise<IceServer[]>, until: number }>()
   // Keep only IDs beyond the visible history. A peer cannot evict the sender's receipts.
   const receipts = new WeakMap<Participant, Set<string>>()
   const events = createRateLimiter(LIMITS.eventsPerWindow, LIMITS.eventWindowMs)
@@ -71,13 +75,32 @@ export function createRealtime({ store }: { store: RoomStore }) {
     // Counted per participant, so reconnecting does not reset the budget.
     if (!events.take(participant.id)) return end(session, CLOSE.tryLater, 'too many events')
 
-    const older = inRoom(room.id).find(s => s.member?.participantId === participant.id)
+    const older = [...sessions.values()].find(s => s.member?.participantId === participant.id || s.joining === participant.id)
     if (older) end(older, CLOSE.replaced, 'replaced')
 
     clearTimeout(session.authTimer)
+    session.joining = participant.id
+    if (!iceServers) return join(session, room, participant, stun)
+    let cached = credentials.get(participant)
+    if (!cached || cached.until <= Date.now()) {
+      const entry = { request: iceServers().catch(() => stun), until: room.expiresAt }
+      credentials.set(participant, entry)
+      void entry.request.then((servers) => {
+        if (!servers.some(s => s.credential)) entry.until = Date.now() + 30_000
+      })
+      cached = entry
+    }
+    void cached.request.then(servers => join(session, room, participant, servers))
+  }
+
+  function join(session: Session, room: Room, participant: Participant, servers: IceServer[]) {
+    if (sessions.get(session.connection.id) !== session) return
+    if (!store.get(room.id)) return expire(session)
+    session.joining = undefined
     session.member = { roomId: room.id, participantId: participant.id }
     emit(session, {
       type: 'room:joined',
+      iceServers: servers,
       self: view(room, participant),
       participants: room.participants.map(p => view(room, p)),
       messages: room.messages,
@@ -112,6 +135,7 @@ export function createRealtime({ store }: { store: RoomStore }) {
   }
 
   function handle(session: Session, event: ClientEvent) {
+    if (session.joining) return end(session, CLOSE.auth, 'join in progress')
     if (!session.member) return event.type === 'auth' ? authenticate(session, event) : end(session, CLOSE.auth, 'auth required')
 
     const room = store.get(session.member.roomId)
@@ -121,6 +145,13 @@ export function createRealtime({ store }: { store: RoomStore }) {
     switch (event.type) {
       case 'auth':
         return fail(session, 'INVALID', 'Already authenticated.')
+      case 'rtc:offer':
+      case 'rtc:answer':
+      case 'rtc:ice-candidate':
+        if ((event.type === 'rtc:offer' && sender.role !== 'host')
+          || (event.type === 'rtc:answer' && sender.role !== 'guest'))
+          return fail(session, 'INVALID', 'Invalid signaling role.')
+        return broadcast(room.id, event, session)
       case 'ping':
         return emit(session, { type: 'pong' })
       case 'chat:send':

@@ -5,7 +5,30 @@ import { LanguageSchema } from './rest'
 
 export const CLOSE = { auth: 4001, expired: 4004, replaced: 4009, tryLater: 1013 } as const
 
+const iceServer = z.object({
+  urls: z.array(z.string()),
+  username: z.string().optional(),
+  credential: z.string().optional(),
+})
+export type IceServer = z.infer<typeof iceServer>
+
+const signals = [
+  z.object({ type: z.literal('rtc:offer'), sdp: z.string().min(1) }),
+  z.object({ type: z.literal('rtc:answer'), sdp: z.string().min(1) }),
+  z.object({
+    type: z.literal('rtc:ice-candidate'),
+    candidate: z.object({
+      candidate: z.string().max(4096),
+      sdpMid: z.string().nullish(),
+      sdpMLineIndex: z.number().int().nonnegative().nullish(),
+      usernameFragment: z.string().nullish(),
+    }),
+  }),
+] as const
+export type Signal = z.infer<typeof signals[number]>
+
 export const ClientEventSchema = z.discriminatedUnion('type', [
+  ...signals,
   z.object({ type: z.literal('auth'), roomId: z.string().max(64), token: z.string().max(128) }),
   z.object({
     type: z.literal('chat:send'),
@@ -40,9 +63,11 @@ export const ChatMessageSchema = z.object({
 export type ChatMessage = z.infer<typeof ChatMessageSchema>
 
 export const ServerEventSchema = z.discriminatedUnion('type', [
+  ...signals,
   z.object({
     type: z.literal('room:joined'),
     self: PublicParticipantSchema,
+    iceServers: z.array(iceServer),
     participants: z.array(PublicParticipantSchema),
     messages: z.array(ChatMessageSchema),
     expiresAt: z.number(),
