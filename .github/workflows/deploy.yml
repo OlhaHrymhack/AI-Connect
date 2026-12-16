@@ -1,0 +1,25 @@
+name: deploy
+# Manual until a deployment target is approved at bootstrap.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release id (needs committed final QA evidence)
+        required: true
+permissions:
+  contents: read
+concurrency: deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      RELEASE_ID: ${{ inputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: if [ -f package-lock.json ]; then npm ci; fi
+      - run: node .factory/scripts/verify.mjs release "$RELEASE_ID"
+      - run: node .factory/scripts/verify.mjs deploy "$RELEASE_ID"
