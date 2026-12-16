@@ -19,6 +19,7 @@ export default defineNuxtConfig({
     aiGlobalPerHour: 30,
     aiGlobalPerDay: 100,
   },
+  $development: { runtimeConfig: { allowedOrigin: 'http://localhost:3000' } },
   nitro: { experimental: { websocket: true } },
   typescript: { strict: true },
   vite: { plugins: [tailwindcss()], envDir: false },

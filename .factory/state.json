@@ -1,7 +1,7 @@
 {
   "version": 1,
   "approvedAt": "2026-12-16T16:26:36.993Z",
-  "activeTask": null,
+  "activeTask": "T-002",
   "tasks": {
     "T-001": {
       "status": "DONE",
@@ -21,10 +21,19 @@
       "commit": "63f6125ccd7ccbad4239cea65276c5de72183a98"
     },
     "T-002": {
-      "status": "READY",
+      "status": "REVIEWING",
       "attempts": 0,
-      "evidence": [],
-      "updatedAt": "2026-12-16T16:28:46.711Z"
+      "evidence": [
+        ".factory/evidence/tasks/T-002-verify-20261216T163254950Z-fc61ba.json",
+        ".factory/evidence/reviews/T-002-review-20261216T163421088Z-7d8586.json",
+        ".factory/evidence/tasks/T-002-verify-20261216T163518577Z-08fadd.json",
+        ".factory/evidence/reviews/T-002-review-20261216T163546865Z-a095a9.json"
+      ],
+      "updatedAt": "2026-12-16T16:35:18.606Z",
+      "taskHash": "db29e89ba216ce9d",
+      "minRisk": "STRONG",
+      "baseRevision": "59d5875f31943a2109b856690d10ec90e6d50b92",
+      "nextAction": "write handoff, commit, factory.mjs done"
     },
     "T-003": {
       "status": "BACKLOG",
@@ -87,7 +96,7 @@
       "evidence": []
     }
   },
-  "updatedAt": "2026-12-16T16:28:46.711Z",
-  "lastResult": "T-001: DONE",
+  "updatedAt": "2026-12-16T16:35:46.894Z",
+  "lastResult": "T-002: review PASS",
   "lastHandoff": "handoffs/T-001"
 }

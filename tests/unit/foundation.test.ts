@@ -40,9 +40,10 @@ describe('AI environment in tests', () => {
 
 describe('check-secrets', () => {
   const script = join(import.meta.dirname, '../../scripts/check-secrets.mjs')
-  const scan = (content: string, path = 'file.js') => {
+  const scan = (content: string, path = 'file.js', ignored = '') => {
     const dir = mkdtempSync(join(tmpdir(), 'secrets-'))
     execFileSync('git', ['init', '-q'], { cwd: dir })
+    if (ignored) writeFileSync(join(dir, '.gitignore'), ignored)
     mkdirSync(dirname(join(dir, path)), { recursive: true })
     writeFileSync(join(dir, path), content)
     return spawnSync('node', [script], { cwd: dir, encoding: 'utf8' })
@@ -61,7 +62,8 @@ describe('check-secrets', () => {
   })
   it('scans the client bundle', () => {
     const fake = 'sk-' + 'proj-' + 'A1b2C3d4'.repeat(4)
-    const run = scan(`x="${fake}"`, '.output/public/app.js')
+    // ignored by git, so only the bundle walk can find it
+    const run = scan(`x="${fake}"`, '.output/public/app.js', '.output/\n')
     expect(run.status).toBe(1)
     expect(run.stdout + run.stderr).toContain('.output/public/app.js')
   })

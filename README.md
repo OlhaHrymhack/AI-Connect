@@ -4,7 +4,7 @@ Lean Software Factory на Claude Code + (згодом) продукт AI Connec
 
 ## Старт
 
-1. Відкрийте репозиторій у `claude` й підтвердіть **trust dialog** (без нього `permissions.allow` ігноруються). Потрібен Claude Code ≥ 2.1.295, Node ≥ 22, git.
+1. Відкрийте репозиторій у `claude` й підтвердіть **trust dialog** (без нього `permissions.allow` ігноруються). Потрібен Claude Code ≥ 2.1.295, Node ≥ 22.13, git.
 2. Покладіть вимоги продукту в `docs/SPEC.md`.
 3. `/factory bootstrap` → один звіт на погодження.
 4. Після згоди виконайте самі: `! node .factory/scripts/factory.mjs approve` (фіксує hashes захищених файлів і backlog).
