@@ -147,6 +147,6 @@ const reasons: Partial<Record<typeof phase.value, string>> = {
       </template>
     </section>
 
-    <ChatPanel class="lg:col-span-7" :state="store.state" :online="online" @send="send" />
+    <ChatPanel :access="access" class="lg:col-span-7" :state="store.state" :online="online" @send="send" />
   </main>
 </template>

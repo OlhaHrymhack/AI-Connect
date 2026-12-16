@@ -2,6 +2,8 @@
 import { randomUUID } from 'node:crypto'
 import { LIMITS } from '../../shared/contracts/limits'
 import { CLOSE, ClientEventSchema, type ChatMessage, type ClientEvent, type IceServer, type PublicParticipant, type ServerEvent } from '../../shared/contracts/ws'
+import { createMessageTranslations } from './ai/messages'
+import type { Translate } from './ai/translate'
 import { stun } from './ice'
 import { createRateLimiter } from './rateLimit'
 import type { Participant, Room, RoomStore } from './rooms'
@@ -21,7 +23,7 @@ interface Session {
   lastSeen: number
 }
 
-export function createRealtime({ store, iceServers }: { store: RoomStore, iceServers?: () => Promise<IceServer[]> }) {
+export function createRealtime({ store, iceServers, translate }: { store: RoomStore, translate?: Translate, iceServers?: () => Promise<IceServer[]> }) {
   const sessions = new Map<string, Session>()
   // A one-hour credential outlives this room. Share in-flight work across reconnects.
   const credentials = new WeakMap<Participant, { request: Promise<IceServer[]>, until: number }>()
@@ -38,12 +40,17 @@ export function createRealtime({ store, iceServers }: { store: RoomStore, iceSer
     for (const session of inRoom(roomId)) if (session !== except) emit(session, event)
   }
 
+  const translations = createMessageTranslations(store,
+    (id, participantId) => inRoom(id).some(s => s.member?.participantId === participantId),
+    broadcast, translate)
+
   const view = (room: Room, participant: Participant): PublicParticipant => ({
     id: participant.id,
     name: participant.name,
     language: participant.language,
     role: participant.role,
     consentToAi: participant.consentToAi,
+    consentVersion: participant.consentVersion,
     online: inRoom(room.id).some(s => s.member?.participantId === participant.id),
   })
 
@@ -53,8 +60,10 @@ export function createRealtime({ store, iceServers }: { store: RoomStore, iceSer
     if (!session) return
     clearTimeout(session.authTimer)
     sessions.delete(id)
-    if (session.member)
+    if (session.member) {
       broadcast(session.member.roomId, { type: 'room:participant-left', participantId: session.member.participantId })
+      if (!inRoom(session.member.roomId).length) translations.disconnected(session.member.roomId)
+    }
   }
 
   function end(session: Session, code: number, reason: string) {
@@ -120,18 +129,22 @@ export function createRealtime({ store, iceServers }: { store: RoomStore, iceSer
     if (ids.size > LIMITS.maxReceiptsPerSender) ids.delete(ids.values().next().value!)
     receipts.set(sender, ids)
 
+    // A delayed frame must still refer to the same uninterrupted grant of consent.
+    const aiAllowed = sender.consentToAi && event.consentVersion === sender.consentVersion
     const message: ChatMessage = {
       id: randomUUID(),
       clientMessageId: event.clientMessageId,
       senderId: sender.id,
       text: event.text,
       lang: sender.language,
-      aiAllowed: sender.consentToAi,
+      aiAllowed,
       sentAt: Date.now(),
+      translation: aiAllowed ? translations.plan(room, sender) : { status: 'skipped', reason: 'no_consent' },
     }
     room.messages.push(message)
     if (room.messages.length > LIMITS.maxMessages) room.messages.shift()
     broadcast(room.id, { type: 'chat:message', message })
+    void translations.run(room, message, sender)
   }
 
   function handle(session: Session, event: ClientEvent) {
@@ -158,7 +171,13 @@ export function createRealtime({ store, iceServers }: { store: RoomStore, iceSer
         return chat(session, room, sender, event)
       case 'consent:update':
         sender.consentToAi = event.consentToAi
-        return broadcast(room.id, { type: 'room:consent-updated', participantId: sender.id, consentToAi: event.consentToAi })
+        if (!sender.consentToAi) {
+          sender.consentVersion++
+          for (const message of room.messages) {
+            if (message.senderId === sender.id) message.aiAllowed = false
+          }
+        }
+        return broadcast(room.id, { type: 'room:consent-updated', participantId: sender.id, consentToAi: event.consentToAi, consentVersion: sender.consentVersion })
     }
   }
 
@@ -173,6 +192,7 @@ export function createRealtime({ store, iceServers }: { store: RoomStore, iceSer
   }
 
   return {
+    retryTranslation: translations.retry,
     open(connection: Connection) {
       if ([...sessions.values()].filter(s => !s.member).length >= LIMITS.maxPendingSockets)
         return connection.close(CLOSE.tryLater, 'busy')

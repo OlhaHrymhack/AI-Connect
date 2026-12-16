@@ -24,6 +24,7 @@
     "@fontsource/ubuntu": "5.3.1",
     "@pinia/nuxt": "1.0.3",
     "nuxt": "4.7.1",
+    "openai": "7.74.1",
     "pinia": "4.1.0",
     "vue": "3.5.47",
     "vue-router": "5.7.1",

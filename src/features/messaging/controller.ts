@@ -54,7 +54,12 @@ export function createRoomController(options: {
       socket.stop()
     },
     send(text: string) {
-      const item = { clientMessageId: crypto.randomUUID(), text }
+      const state = options.state()
+      const author = state.participants.find(p => p.id === state.selfId)
+      const item = {
+        clientMessageId: crypto.randomUUID(), text,
+        consentVersion: author?.consentToAi ? author.consentVersion : undefined,
+      }
       options.state().pending.push(item)
       socket.send({ type: 'chat:send', ...item })
     },

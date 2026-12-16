@@ -9,7 +9,7 @@ import { createRoomSocket, type SocketLike } from '../../src/features/messaging/
 const person = (id: string, over: Partial<PublicParticipant> = {}): PublicParticipant =>
   ({ id, name: id, language: 'uk', role: 'host', consentToAi: false, online: true, ...over })
 const message = (id: string, senderId = 'me', clientMessageId = id): ChatMessage =>
-  ({ id, clientMessageId, senderId, text: id, lang: 'uk', aiAllowed: false, sentAt: 0 })
+  ({ id, clientMessageId, senderId, text: id, lang: 'uk', aiAllowed: false, translation: { status: 'skipped', reason: 'no_consent' }, sentAt: 0 })
 const joined = (participants = [person('me')], messages: ChatMessage[] = []): ServerEvent =>
   ({ type: 'room:joined', iceServers: [], self: participants[0]!, participants, messages, expiresAt: 1 })
 
@@ -67,7 +67,7 @@ describe('room model', () => {
 
 class FakeSocket implements SocketLike {
   static all: FakeSocket[] = []
-  sent: { type: string }[] = []
+  sent: { type: string, consentVersion?: number }[] = []
   closed = false
   onopen: (() => void) | null = null
   onmessage: ((event: { data: unknown }) => void) | null = null
@@ -250,6 +250,25 @@ describe('room controller', () => {
     expect(sends()).toHaveLength(2)
     last().receive({ type: 'chat:message', message: message('m1', 'me', state.pending[0]!.clientMessageId) })
     expect(state.notice).toBeNull()
+  })
+
+  it('never upgrades outbox permissions when consent is later granted or restored', () => {
+    const { network, room, join, sends } = controller()
+    join()
+    room.send('off')
+    const change = (consentToAi: boolean, consentVersion: number) =>
+      last().receive({ type: 'room:consent-updated', participantId: 'me', consentToAi, consentVersion })
+    change(true, 0)
+    room.send('on')
+    change(false, 1)
+    change(true, 1)
+    last().receive({ type: 'error', code: 'RATE_LIMITED', message: 'slow down' })
+    vi.advanceTimersByTime(LIMITS.eventWindowMs)
+    expect(sends().map(e => e.consentVersion)).toEqual([undefined, 0, undefined, undefined])
+    network.dispatchEvent(new Event('offline'))
+    network.dispatchEvent(new Event('online'))
+    join()
+    expect(sends().slice(-2).every(e => e.consentVersion === undefined)).toBe(true)
   })
 
   it('ignores network events after stop', () => {

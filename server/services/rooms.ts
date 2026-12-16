@@ -5,6 +5,7 @@ import type { Entry } from '../../shared/contracts/rest'
 import type { ChatMessage } from '../../shared/contracts/ws'
 
 export interface Participant extends Entry {
+  consentVersion: number
   id: string
   token: string
   role: 'host' | 'guest'
@@ -15,12 +16,13 @@ export interface Room {
   expiresAt: number
   participants: Participant[]
   messages: ChatMessage[]
+  lifetime: AbortController
 }
 
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz234567'
 const newRoomId = () => Array.from(randomBytes(12), (byte) => ALPHABET[byte & 31]).join('')
 const newParticipant = (entry: Entry, role: Participant['role']): Participant =>
-  ({ ...entry, role, id: randomUUID(), token: randomBytes(32).toString('base64url') })
+  ({ ...entry, role, consentVersion: 0, id: randomUUID(), token: randomBytes(32).toString('base64url') })
 
 export function createRoomStore(now: () => number = Date.now) {
   const rooms = new Map<string, Room>()
@@ -28,6 +30,7 @@ export function createRoomStore(now: () => number = Date.now) {
   const get = (id: string): Room | undefined => {
     const room = rooms.get(id)
     if (!room || now() < room.expiresAt) return room
+    room.lifetime.abort()
     rooms.delete(id)
     return undefined
   }
@@ -46,7 +49,7 @@ export function createRoomStore(now: () => number = Date.now) {
       sweep()
       if (rooms.size >= LIMITS.maxLiveRooms) return null
       const participant = newParticipant(entry, 'host')
-      const room: Room = { id: newRoomId(), expiresAt: now() + LIMITS.roomTtlMs, participants: [participant], messages: [] }
+      const room: Room = { id: newRoomId(), expiresAt: now() + LIMITS.roomTtlMs, participants: [participant], messages: [], lifetime: new AbortController() }
       rooms.set(room.id, room)
       return { room, participant }
     },

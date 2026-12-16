@@ -1,3 +1,5 @@
+import { createAi } from '../services/ai/openai'
+import { createTranslator } from '../services/ai/translate'
 import { createIceServers } from '../services/ice'
 // The single process-wide room state.
 import { createRealtime } from '../services/realtime'
@@ -7,7 +9,15 @@ import { createRoomStore } from '../services/rooms'
 export const roomStore = createRoomStore()
 export const roomApi = createRoomApi({ store: roomStore, allowedOrigin: () => useRuntimeConfig().allowedOrigin })
 
-export const realtime = createRealtime({ store: roomStore, iceServers: () => createIceServers(useRuntimeConfig()) })
+let translator: ReturnType<typeof createTranslator> | undefined
+export const realtime = createRealtime({
+  store: roomStore,
+  iceServers: () => createIceServers(useRuntimeConfig()),
+  translate: (request) => {
+    translator ??= createTranslator(createAi(useRuntimeConfig()))
+    return translator(request)
+  },
+})
 
 // Sockets first: they must learn about expiry before the room is deleted.
 setInterval(() => {

@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import MessageText from './MessageText.vue'
+import type { RoomAccess } from '../../../shared/contracts/rest'
 import { LIMITS } from '../../../shared/contracts/limits'
 import type { RoomState } from '../../entities/room/model'
 
-const props = defineProps<{ state: RoomState, online: boolean }>()
+const props = defineProps<{ state: RoomState, online: boolean, access: RoomAccess }>()
 const emit = defineEmits<{ send: [text: string] }>()
 
+const hasRecipient = computed(() => props.state.participants.some(p => p.id !== props.state.selfId && p.online))
 const draft = ref('')
 const list = useTemplateRef<HTMLElement>('list')
 const name = (id: string) => props.state.participants.find(p => p.id === id)?.name ?? '—'
@@ -36,7 +39,7 @@ function submit() {
         :class="message.senderId === state.selfId ? 'self-end bg-accent-deep' : 'self-start bg-well'"
       >
         <p class="label wrap-anywhere">{{ message.senderId === state.selfId ? 'Ви' : name(message.senderId) }} · {{ time(message.sentAt) }}</p>
-        <p class="wrap-anywhere whitespace-pre-wrap">{{ message.text }}</p>
+        <MessageText :message="message" :access="access" :online="online" :has-recipient="hasRecipient" />
       </li>
       <li
         v-for="item in state.pending"

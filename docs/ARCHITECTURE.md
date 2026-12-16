@@ -48,7 +48,7 @@ tests/{unit,integration,e2e,evals}
 ## 4. WebSocket `/ws`
 URL без параметрів. Перше повідомлення протягом 5 с: `{type:'auth', roomId, token}`, інакше close 4001. Discriminated union за `type`; відправника та кімнату визначає сервер за з'єднанням.
 
-- Client → server: `auth`, `chat:send {clientMessageId, text}`, `consent:update {consentToAi}`, `rtc:offer {sdp}`, `rtc:answer {sdp}`, `rtc:ice-candidate {candidate}`.
+- Client → server: `auth`, `chat:send {clientMessageId, text, consentVersion?}`, `consent:update {consentToAi}`, `rtc:offer {sdp}`, `rtc:answer {sdp}`, `rtc:ice-candidate {candidate}`.
 - Server → client: `room:joined {self, participants, messages, metrics, iceServers, expiresAt}`, `room:participant-joined {participant}`, `room:participant-left {participantId}`, `room:consent-updated`, `room:metrics`, `chat:message {message}`, `chat:ack {clientMessageId}` (лише відправнику при повторі поза історією, до 1024 останніх ID на учасника), `chat:translation {messageId, status, text?, reason?}`, `rtc:*` (пересилається лише peer тієї ж кімнати), `error {code, message}`.
 - `auth`, `consent:update`, `room:consent-updated`, `room:metrics` доповнюють перелік SPEC §6.
 - Close: 4001 auth, 4004 кімната прострочена, 4009 з'єднання замінене новим. Після цих кодів reconnect не робиться, інакше backoff 1–10 с.
@@ -88,6 +88,7 @@ URL без параметрів. Перше повідомлення протя�
 - За замовчуванням **вимкнена**; checkbox при створенні/вході, toggle у кімнаті. Без згоди відео й чат працюють, AI не викликається для власних повідомлень, Copilot недоступний.
 - `aiAllowed` фіксується в момент відправки: пізніше надана згода не відкриває старі повідомлення. Відкликання одразу виключає їх з нового перекладу та контексту (вже надіслане в OpenAI відкликати неможливо).
 - UI прямо пише, що тексти надсилаються в OpenAI. Аудіо/відео не записуються.
+- Клієнт фіксує `consentVersion` у черзі лише за чинної згоди. Сервер збільшує версію при відкликанні. Без версії або за розбіжності повідомлення доставляється без AI, зокрема після повторного надсилання.
 
 ## 11. AI-виклики та метрики
 - Лише `server/services/ai`. `instructions` — системні правила; повідомлення передаються як JSON-дані в `input` з вказівкою не виконувати команди з них. Tools немає. `store:false`.

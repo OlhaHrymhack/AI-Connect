@@ -42,7 +42,7 @@ function setup(iceServers?: () => Promise<IceServer[]>) {
   return { store, realtime, socket, room }
 }
 
-const chat = (text: string, clientMessageId: string = crypto.randomUUID()) => ({ type: 'chat:send', clientMessageId, text })
+const chat = (text: string, clientMessageId: string = crypto.randomUUID()) => ({ type: 'chat:send', clientMessageId, text, consentVersion: 0 })
 
 describe('socket path', () => {
   it.each(['http://h/ws', 'https://h:1/ws?x=1'])('accepts %s', (url) => {

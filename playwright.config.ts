@@ -4,6 +4,7 @@ import { testAiEnv } from './tests/env'
 const APP = 'http://127.0.0.1:4310'
 const SPIKE = 'http://127.0.0.1:4311'
 // Rooms per IP are limited and every test comes from 127.0.0.1, so room-heavy specs get their own server.
+const TRANSLATION = 'http://127.0.0.1:4314'
 const CALL = 'http://127.0.0.1:4313'
 const CHAT = 'http://127.0.0.1:4312'
 
@@ -31,13 +32,15 @@ export default defineConfig({
         launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
       },
     },
-    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: ['chat.spec.ts', 'call.spec.ts'] },
+    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: ['chat.spec.ts', 'call.spec.ts', 'translation.spec.ts'] },
+    { name: 'translation', use: { ...devices['Desktop Chrome'], baseURL: TRANSLATION }, testMatch: 'translation.spec.ts' },
     { name: 'chat', use: { ...devices['Desktop Chrome'], baseURL: CHAT }, testMatch: 'chat.spec.ts' },
   ],
   webServer: [
     app(APP),
     app(CHAT),
     app(CALL),
+    app(TRANSLATION),
     {
       command: 'node tests/fixtures/spike/.output/server/index.mjs',
       url: `${SPIKE}/status`,

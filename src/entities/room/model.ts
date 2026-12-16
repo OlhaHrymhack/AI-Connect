@@ -10,7 +10,7 @@ export interface RoomState {
   participants: PublicParticipant[]
   messages: ChatMessage[]
   /** Sent but not yet confirmed; re-sent after a reconnect, the server drops repeats. */
-  pending: { clientMessageId: string, text: string }[]
+  pending: { clientMessageId: string, text: string, consentVersion?: number }[]
   notice: string | null
 }
 
@@ -49,7 +49,23 @@ export function applyServerEvent(state: RoomState, event: ServerEvent): void {
     }
     case 'room:consent-updated': {
       const participant = state.participants.find(p => p.id === event.participantId)
-      if (participant) participant.consentToAi = event.consentToAi
+      if (participant) {
+        participant.consentToAi = event.consentToAi
+        participant.consentVersion = event.consentVersion
+      }
+      if (!event.consentToAi) {
+        if (event.participantId === state.selfId) {
+          for (const item of state.pending) delete item.consentVersion
+        }
+        for (const message of state.messages) {
+          if (message.senderId === event.participantId) message.aiAllowed = false
+        }
+      }
+      break
+    }
+    case 'chat:translation': {
+      const message = state.messages.find(m => m.id === event.messageId)
+      if (message) message.translation = { status: event.status, text: event.text, reason: event.reason }
       break
     }
     case 'chat:ack':

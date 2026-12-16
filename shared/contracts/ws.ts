@@ -32,6 +32,7 @@ export const ClientEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('auth'), roomId: z.string().max(64), token: z.string().max(128) }),
   z.object({
     type: z.literal('chat:send'),
+    consentVersion: z.number().int().nonnegative().optional(),
     clientMessageId: z.string().min(1).max(64),
     text: z.string().max(LIMITS.messageLength).refine(text => text.trim().length > 0),
   }),
@@ -45,10 +46,19 @@ export const PublicParticipantSchema = z.object({
   name: z.string(),
   language: LanguageSchema,
   role: z.enum(['host', 'guest']),
+  consentVersion: z.number().int().nonnegative().optional(),
   consentToAi: z.boolean(),
   online: z.boolean(),
 })
 export type PublicParticipant = z.infer<typeof PublicParticipantSchema>
+
+const translationFields = {
+  status: z.enum(['pending', 'skipped', 'failed', 'completed']),
+  text: z.string().optional(),
+  reason: z.enum(['same_language', 'no_consent', 'no_recipient', 'rate_limited', 'truncated', 'timeout', 'upstream', 'unavailable']).optional(),
+}
+const TranslationSchema = z.object(translationFields)
+export type Translation = z.infer<typeof TranslationSchema>
 
 export const ChatMessageSchema = z.object({
   id: z.string(),
@@ -59,6 +69,7 @@ export const ChatMessageSchema = z.object({
   /** The sender's consent at the moment of sending. */
   aiAllowed: z.boolean(),
   sentAt: z.number(),
+  translation: TranslationSchema,
 })
 export type ChatMessage = z.infer<typeof ChatMessageSchema>
 
@@ -74,8 +85,9 @@ export const ServerEventSchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('room:participant-joined'), participant: PublicParticipantSchema }),
   z.object({ type: z.literal('room:participant-left'), participantId: z.string() }),
-  z.object({ type: z.literal('room:consent-updated'), participantId: z.string(), consentToAi: z.boolean() }),
+  z.object({ type: z.literal('room:consent-updated'), participantId: z.string(), consentToAi: z.boolean(), consentVersion: z.number().int().nonnegative().optional() }),
   z.object({ type: z.literal('chat:message'), message: ChatMessageSchema }),
+  z.object({ type: z.literal('chat:translation'), messageId: z.string(), ...translationFields }),
   z.object({ type: z.literal('chat:ack'), clientMessageId: z.string() }),
   z.object({ type: z.literal('pong') }),
   z.object({ type: z.literal('error'), code: z.enum(['INVALID', 'RATE_LIMITED']), message: z.string() }),
