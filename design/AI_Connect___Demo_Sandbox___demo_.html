@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Connect — Demo Sandbox (/demo) | Code Street</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="36bdf287d39b78c8===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#EC6F34',
+        'success': '#34D399',
+        'on-success': '#052014',
+        'warning': '#FBBF24',
+        'on-warning': '#1F1600',
+        'dark-primary': '#EC6F34',
+        'dark-on-primary': '#0A0A0A',
+        'dark-primary-container': '#3A1A0B',
+        'dark-on-primary-container': '#FFB597',
+        'dark-secondary': '#242424',
+        'dark-on-secondary': '#F5F5F5',
+        'dark-secondary-container': '#1A1A1A',
+        'dark-on-secondary-container': '#D4D4D4',
+        'dark-tertiary': '#3AB8E7',
+        'dark-on-tertiary': '#051E26',
+        'dark-tertiary-container': '#0B2936',
+        'dark-on-tertiary-container': '#BFE9FF',
+        'dark-error': '#FF5449',
+        'dark-on-error': '#1A0000',
+        'dark-error-container': '#3B0A08',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#080808',
+        'dark-on-background': '#F5F5F5',
+        'dark-surface': '#080808',
+        'dark-surface-dim': '#050505',
+        'dark-surface-bright': '#1E1E1E',
+        'dark-surface-container-lowest': '#050505',
+        'dark-surface-container-low': '#0E0E0E',
+        'dark-surface-container': '#121212',
+        'dark-surface-container-high': '#1A1A1A',
+        'dark-surface-container-highest': '#242424',
+        'dark-on-surface': '#F5F5F5',
+        'dark-surface-variant': '#1E1E1E',
+        'dark-on-surface-variant': '#A3A3A3',
+        'dark-outline': '#525252',
+        'dark-outline-variant': '#262626',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Tektur"', 'sans-serif'],
+        'headline': ['"Tektur"', 'sans-serif'],
+        'title': ['"Ubuntu"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'label-md': ['11px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'label-sm': ['10px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Tektur:wght@500;600;700&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+  <div class="min-h-screen flex flex-col bg-dark-surface">
+
+    <!-- Top Bar with Explicit MOCK DEMO Indicator (per spec) -->
+    <header class="w-full border-b border-dark-outline-variant bg-dark-surface-container-low px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-lg">
+        <a href="#" class="flex flex-col leading-none tracking-tight select-none" aria-label="Code Street Home">
+          <span class="font-headline text-body-md text-dark-on-surface uppercase font-bold flex items-center">
+            <span class="text-dark-primary mr-0.5">\</span>CODE
+          </span>
+          <span class="font-headline text-body-md text-dark-on-surface uppercase font-bold flex items-center">
+            <span class="text-dark-primary mr-0.5">\</span>STREET
+          </span>
+        </a>
+
+        <div class="h-6 w-px bg-dark-outline-variant hidden sm:block"></div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-label text-label-md text-dark-on-surface uppercase" data-design-text-token="label-md">ROUTE: /DEMO</span>
+          <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs bg-dark-primary-container border border-dark-primary text-dark-on-primary-container font-label text-label-sm uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-dark-primary"></span>
+            <span data-design-text-token="label-sm">MOCK PEER · SOLO AI SANDBOX</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span class="font-label text-label-sm text-dark-on-surface-variant uppercase hidden md:inline" data-design-text-token="label-sm">NO SECOND PARTICIPANT REQUIRED</span>
+        <button type="button" onclick="resetDemo()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-xs bg-dark-secondary text-dark-on-secondary border border-dark-outline-variant font-label text-label-md uppercase hover:border-dark-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+          <span data-design-text-token="label-md">RESET DEMO</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split Sandbox -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-gutter-md p-gutter-md max-w-[1440px] w-full mx-auto">
+
+      <!-- Left: Interactive AI Controls & Live Observability (6 cols) -->
+      <section class="lg:col-span-6 flex flex-col gap-gutter-md">
+
+        <!-- Simulated Peer Banner -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm border-b border-dark-outline-variant pb-gutter-sm">
+            <div>
+              <span class="font-label text-label-sm text-dark-primary uppercase" data-design-text-token="label-sm">// FALLBACK DEMONSTRATION</span>
+              <h1 class="font-headline text-headline-md text-dark-on-surface uppercase" data-design-text-token="headline-md">AI TRANSLATION &amp; COPILOT SANDBOX</h1>
+            </div>
+            <span class="font-label text-label-sm text-dark-tertiary uppercase" data-design-text-token="label-sm">SSE + ZOD</span>
+          </header>
+
+          <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+            Тестуйте потокову генерацію AI Copilot (Nitro SSE), скасування запиту через AbortController та асинхронний переклад повідомлень без підключення другого браузера.
+          </p>
+
+          <!-- Interactive Scenario Triggers -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="streamCopilot(&#39;reply&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-3 rounded-xs bg-dark-primary text-dark-on-primary font-label text-label-md uppercase tracking-wider hover:bg-dark-on-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-md">STREAM SUGGEST REPLY</span>
+            </button>
+
+            <button type="button" onclick="streamCopilot(&#39;topic&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-3 rounded-xs bg-dark-secondary text-dark-on-secondary border border-dark-outline-variant font-label text-label-md uppercase tracking-wider hover:border-dark-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">forum</span>
+              <span data-design-text-token="label-md">STREAM TOPIC IDEA</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Live SSE Stream Inspector -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-dark-surface-container border border-dark-primary rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">bolt</span>
+              <h2 class="font-label text-label-lg text-dark-primary uppercase" data-design-text-token="label-lg">NITRO SSE STREAM OUTPUT</h2>
+            </div>
+            <span id="sse-state-badge" class="px-2 py-0.5 rounded-xs bg-dark-tertiary-container border border-dark-tertiary text-dark-on-tertiary-container font-label text-label-sm uppercase" data-design-text-token="label-sm">
+              SSE: READY
+            </span>
+          </header>
+
+          <div class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-sm p-gutter-md min-h-[112px]">
+            <p id="demo-copilot-output" class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">
+              Натисніть «STREAM SUGGEST REPLY» або «STREAM TOPIC IDEA», щоб побачити посимвольний SSE-потік відповіді AI Copilot.
+            </p>
+          </div>
+
+          <footer class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" onclick="insertDemoDraft()" class="px-gutter-md py-2 rounded-xs bg-dark-primary text-dark-on-primary font-label text-label-sm uppercase hover:bg-dark-on-primary-container">
+                <span data-design-text-token="label-sm">INSERT INTO CHAT</span>
+              </button>
+              <button type="button" onclick="cancelStream()" class="px-gutter-md py-2 rounded-xs bg-dark-error-container border border-dark-error text-dark-on-error-container font-label text-label-sm uppercase hover:opacity-90">
+                <span data-design-text-token="label-sm">CANCEL (ABORT)</span>
+              </button>
+            </div>
+            <span class="font-label text-label-sm text-dark-on-surface-variant uppercase" data-design-text-token="label-sm">MANUAL CONFIRMATION ONLY</span>
+          </footer>
+        </article>
+
+        <!-- Live Updating AI Observability Metrics -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-dark-primary uppercase" data-design-text-token="label-sm">// AI OBSERVABILITY (REAL-TIME COUNTERS)</span>
+            <span class="font-label text-label-sm text-dark-on-surface-variant uppercase" data-design-text-token="label-sm">POST /API/AI/ASSISTANT</span>
+          </header>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm pt-gutter-xs border-t border-dark-outline-variant">
+            <div class="bg-dark-surface-container-low p-2.5 rounded-sm border border-dark-outline-variant">
+              <span class="block font-label text-label-sm text-dark-on-surface-variant uppercase" data-design-text-token="label-sm">REQUESTS</span>
+              <span id="metric-req" class="font-label text-title-md text-dark-on-surface tabular-nums" data-design-text-token="title-md">2</span>
+            </div>
+            <div class="bg-dark-surface-container-low p-2.5 rounded-sm border border-dark-outline-variant">
+              <span class="block font-label text-label-sm text-dark-on-surface-variant uppercase" data-design-text-token="label-sm">TTFT</span>
+              <span id="metric-ttft" class="font-label text-title-md text-dark-tertiary tabular-nums" data-design-text-token="title-md">162ms</span>
+            </div>
+            <div class="bg-dark-surface-container-low p-2.5 rounded-sm border border-dark-outline-variant">
+              <span class="block font-label text-label-sm text-dark-on-surface-variant uppercase" data-design-text-token="label-sm">TOKENS</span>
+              <span id="metric-tok" class="font-label text-title-md text-dark-on-surface tabular-nums" data-design-text-token="title-md">248</span>
+            </div>
+            <div class="bg-dark-surface-container-low p-2.5 rounded-sm border border-dark-outline-variant">
+              <span class="block font-label text-label-sm text-dark-on-surface-variant uppercase" data-design-text-token="label-sm">EST. COST</span>
+              <span id="metric-cost" class="font-label text-title-md text-success tabular-nums" data-design-text-token="title-md">$0.0007</span>
+            </div>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- Right: Interactive Bilingual Chat Simulator (6 cols) -->
+      <aside class="lg:col-span-6 bg-dark-surface-container border border-dark-outline-variant rounded-md flex flex-col justify-between overflow-hidden">
+        <div class="px-gutter-md py-3 border-b border-dark-outline-variant bg-dark-surface-container-high flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-label text-label-md text-dark-on-surface uppercase" data-design-text-token="label-md">// MOCK TRANSLATION CHAT</span>
+            <span class="font-label text-label-sm text-dark-primary uppercase" data-design-text-token="label-sm">UK ↔ EN</span>
+          </div>
+          <span class="font-label text-label-sm text-dark-on-surface-variant uppercase" data-design-text-token="label-sm">MOCK DATA</span>
+        </div>
+
+        <div id="demo-chat-list" class="flex-1 p-gutter-md flex flex-col gap-gutter-md">
+          <!-- Mock Peer Message -->
+          <div class="flex flex-col gap-1 items-start">
+            <div class="flex items-center gap-gutter-xs font-label text-label-sm text-dark-on-surface-variant">
+              <span data-design-text-token="label-sm">MOCK PEER (EN) · 15:20</span>
+              <span class="text-success" data-design-text-token="label-sm">· TRANSLATED</span>
+            </div>
+            <div class="bg-dark-surface-container-high border border-dark-outline-variant rounded-md p-3 max-w-[90%]">
+              <p class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">
+                Вітаю в демо-режимі! Напишіть повідомлення нижче, щоб перевірити асинхронний переклад.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input -->
+        <form class="p-gutter-md border-t border-dark-outline-variant bg-dark-surface-container-low flex items-center gap-gutter-sm" onsubmit="sendDemoMessage(); return false;">
+          <input id="demo-chat-input" type="text" placeholder="Введіть повідомлення українською або англійською..." aria-label="Demo chat input" class="flex-1 px-gutter-md py-2.5 rounded-sm bg-dark-surface-container-lowest text-dark-on-surface placeholder-dark-on-surface-variant border border-dark-outline-variant font-body text-body-md focus:border-dark-primary focus:ring-1 focus:ring-dark-primary focus:outline-none">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="sendDemoMessage()" class="px-gutter-lg py-2.5 rounded-xs bg-dark-primary text-dark-on-primary font-label text-label-md uppercase hover:bg-dark-on-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md">SEND</span>
+          </button>
+        </form>
+      </aside>
+
+    </main>
+  </div>
+
+  <script>
+    let streamTimer = null;
+    let reqCount = 2;
+    let tokCount = 248;
+
+    const drafts = {
+      reply: "Чудова ідея! Якраз тестуємо асинхронний переклад та SSE-стрімінг з обмеженням 300 токенів і таймаутом 20 секунд.",
+      topic: "Можемо обговорити, як Zod валідує discriminated unions для WebSocket-подій та захищає від prompt injection."
+    };
+
+    function streamCopilot(kind) {
+      if (streamTimer) clearInterval(streamTimer);
+      const output = document.getElementById('demo-copilot-output');
+      const badge = document.getElementById('sse-state-badge');
+      const fullText = drafts[kind];
+      let idx = 0;
+
+      reqCount += 1;
+      document.getElementById('metric-req').textContent = reqCount;
+      document.getElementById('metric-ttft').textContent = (140 + Math.floor(Math.random() * 60)) + 'ms';
+      badge.textContent = 'SSE: STREAMING...';
+      output.textContent = '';
+
+      streamTimer = setInterval(() => {
+        idx += 3;
+        output.textContent = fullText.slice(0, idx);
+        if (idx >= fullText.length) {
+          clearInterval(streamTimer);
+          streamTimer = null;
+          badge.textContent = 'SSE: DONE';
+          tokCount += 68;
+          document.getElementById('metric-tok').textContent = tokCount;
+          document.getElementById('metric-cost').textContent = '$' + (tokCount * 0.000003).toFixed(4);
+        }
+      }, 35);
+    }
+
+    function cancelStream() {
+      if (streamTimer) {
+        clearInterval(streamTimer);
+        streamTimer = null;
+      }
+      document.getElementById('sse-state-badge').textContent = 'SSE: ABORTED';
+    }
+
+    function insertDemoDraft() {
+      const text = document.getElementById('demo-copilot-output').textContent;
+      const input = document.getElementById('demo-chat-input');
+      input.value = text;
+      input.focus();
+    }
+
+    function sendDemoMessage() {
+      const input = document.getElementById('demo-chat-input');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+
+      const list = document.getElementById('demo-chat-list');
+      const wrap = document.createElement('div');
+      wrap.className = 'flex flex-col gap-1 items-end';
+      wrap.innerHTML = `
+        <div class="flex items-center gap-gutter-xs font-label text-label-sm text-dark-on-surface-variant">
+          <span>YOU · NOW</span>
+          <span class="text-dark-primary status-tag">· TRANSLATING (PENDING)</span>
+        </div>
+        <div class="bg-dark-primary-container border border-dark-primary rounded-md p-3 max-w-[90%]">
+          <p class="font-body text-body-md text-dark-on-primary-container"></p>
+        </div>
+      `;
+      wrap.querySelector('p').textContent = val;
+      list.appendChild(wrap);
+
+      setTimeout(() => {
+        const tag = wrap.querySelector('.status-tag');
+        tag.textContent = '· TRANSLATED (COMPLETED)';
+        tag.className = 'text-success status-tag';
+      }, 700);
+    }
+
+    function resetDemo() {
+      cancelStream();
+      document.getElementById('demo-copilot-output').textContent = 'Натисніть «STREAM SUGGEST REPLY» або «STREAM TOPIC IDEA», щоб побачити посимвольний SSE-потік відповіді AI Copilot.';
+      document.getElementById('sse-state-badge').textContent = 'SSE: READY';
+    }
+  </script>
+
+
+</body></html>

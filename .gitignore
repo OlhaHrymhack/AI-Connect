@@ -22,3 +22,4 @@ test-results/
 docs/prompts/user/
 docs/prompts/agents/
 .factory/prompts/
+.pnpm-store/

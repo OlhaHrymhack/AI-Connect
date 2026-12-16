@@ -9,3 +9,67 @@ Append-only.
 - Reasoning: owner's specification; simplest mechanisms that keep correctness and safety.
 - Consequences: sequential execution; local enforcement is defence in depth, not a security boundary.
 - Related tasks: factory Phase A.
+
+## ADR-002 (2026-12-16): Один Nuxt 3 застосунок з in-memory станом
+- Context: SPEC вимагає Nuxt 3 + Nitro + OpenAI; прототип на React/Express/Gemini; 16 годин.
+- Decision: один Nuxt/Nitro процес, `Map` кімнат, без БД; з прототипу й макетів переносяться дизайн і придатна логіка, не стек.
+- Alternatives: портувати прототип як є; окремий backend; Redis; Nuxt 4.
+- Reasoning: SPEC є джерелом істини; найменше рухомих частин.
+- Consequences: рівно один instance; restart/deploy втрачає кімнати. Ризик підтримки Nuxt 3 винесено в питання власниці.
+- Related tasks: backlog ще не створений.
+
+## ADR-003 (2026-12-16): Автентифікація і перевірка Origin
+- Context: прототип передавав токен у query і не перевіряв Origin.
+- Decision: токен кімнати в `Authorization: Bearer` (REST/SSE) та в першому WS-повідомленні `auth`; точна перевірка Origin на POST і WS upgrade.
+- Alternatives: HttpOnly cookie (ускладнює дві вкладки та CSRF); `Sec-WebSocket-Protocol`; query string.
+- Reasoning: токен не потрапляє в URL і логи proxy, без cookie-інфраструктури.
+- Consequences: додаткова подія `auth`; неавтентифіковані сокети закриваються за 5 с.
+- Related tasks: backlog ще не створений.
+
+## ADR-004 (2026-12-16): Жодного неаутентифікованого AI; demo як серверна кімната
+- Context: у прототипі translate/assistant без токена давали необмежені платні виклики.
+- Decision: AI-endpoints лише з токеном; `/demo` створює `demo:true` кімнату з позначеним mock-peer і тим самим чатом та лімітами.
+- Alternatives: публічна demo-гілка з IP-лімітом; повністю фейкова demo без AI.
+- Reasoning: один шлях коду й одна модель лімітів, demo показує реальний AI.
+- Consequences: demo залежить від WS; зловживання обмежують ліміт створення кімнат і глобальний AI-ліміт.
+- Related tasks: backlog ще не створений.
+
+## ADR-005 (2026-12-16): Opt-in згода та серверний контекст Copilot
+- Context: згода за замовчуванням true, переклад її ігнорував, контекст надсилав клієнт.
+- Decision: згода default false; `aiAllowed` фіксується на кожному повідомленні й перевіряється разом з поточною згодою автора; контекст будує лише сервер.
+- Alternatives: вимагати згоду обох учасників; обов'язкова згода для входу.
+- Reasoning: захищає дані автора й не блокує звичайний чат. Трактування SPEC треба підтвердити.
+- Consequences: без згоди повідомлення `skipped`; додаються події consent.
+- Related tasks: backlog ще не створений.
+
+## ADR-006 (2026-12-16): Єдина політика AI-викликів
+- Context: не було ліміту output, abort upstream, реальних тарифів і глобального ліміту.
+- Decision: усі виклики через `server/services/ai`: 300 output tokens, 20 с, `maxRetries:0`, спільний AbortSignal, ліміти participant/room/global до виклику, тарифи з env або N/A.
+- Alternatives: retries SDK; зашитий blended rate.
+- Reasoning: передбачувані витрати та чесні метрики.
+- Consequences: тимчасові збої видно користувачу (retry вручну); довгі переклади можуть обрізатися (питання 1).
+- Related tasks: backlog ще не створений.
+
+## ADR-007 (2026-12-16): Простий WebRTC-цикл і тимчасові TURN credentials
+- Context: гонка media/signaling, TURN лише опційно зі статичними значеннями в клієнтському bundle.
+- Decision: спершу media, потім WS; offer завжди від host; новий PeerConnection на кожну peer-сесію; retry = перепідключення WS; credentials видає сервер.
+- Alternatives: perfect negotiation; ICE restart без перестворення; `VITE_TURN_*`.
+- Reasoning: детерміновано, мало станів, секрети не в bundle.
+- Consequences: retry коротко перериває WS; залежність від TURN API (fallback — STUN).
+- Related tasks: backlog ще не створений.
+
+## ADR-008 (2026-12-16): Render та Cloudflare TURN (пропозиція, чекає власницю)
+- Context: потрібні один Node instance, HTTPS/WSS/SSE і TURN.
+- Decision: Render Web Service (auto-deploy вимкнено) і Cloudflare Realtime TURN.
+- Alternatives: Railway, Fly.io; Metered, Twilio, coturn (порівняння в [[project]]).
+- Reasoning: найменше конфігурації; тимчасові credentials.
+- Consequences: потрібні акаунти, секрети й підтвердження вартості; сплячий free-інстанс ламає in-memory кімнати.
+- Related tasks: backlog ще не створений.
+
+## ADR-009 (2026-12-16): Тести з fake OpenAI сервером
+- Context: у прототипі тестів немає; CI не повинен витрачати гроші.
+- Decision: Vitest (unit, integration), Playwright з двома contexts; OpenAI замінюється локальним HTTP-сервером через `NUXT_OPENAI_BASE_URL`; evals окремо з реальним ключем.
+- Alternatives: mock-прапорець у коді; мок SDK лише в unit.
+- Reasoning: перевіряє справжні SDK, стрім і abort без mock-гілок у продукті.
+- Consequences: треба написати невеликий fake server; evals не є gate.
+- Related tasks: backlog ще не створений.

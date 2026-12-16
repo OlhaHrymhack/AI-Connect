@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "approvedAt": null,
+  "activeTask": null,
+  "tasks": {
+    "T-001": {
+      "status": "READY",
+      "attempts": 0,
+      "evidence": [],
+      "updatedAt": "2026-12-16T16:03:55.889Z"
+    },
+    "T-002": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-003": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-004": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-005": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-006": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-007": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-008": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-009": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-010": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-011": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-012": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-013": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-014": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    }
+  },
+  "updatedAt": "2026-12-16T16:03:55.891Z"
+}
