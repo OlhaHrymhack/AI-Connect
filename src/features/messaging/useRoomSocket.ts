@@ -15,11 +15,14 @@ export function useRoomSocket(access: RoomAccess, media: MediaSession) {
   const phase = ref<Phase>('connecting')
   let room: ReturnType<typeof createRoomController> | null = null
 
-  let disposed = false
-  onMounted(async () => {
-    store.reset()
+  const ended = ref(false)
+  let generation = 0
+  async function start() {
+    const current = ++generation
+    ended.value = false
+    phase.value = 'connecting'
     await media.prepare()
-    if (disposed) return
+    if (current !== generation) return
     room = createRoomController({
       url: `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`,
       auth: { roomId: access.roomId, token: access.token },
@@ -34,18 +37,40 @@ export function useRoomSocket(access: RoomAccess, media: MediaSession) {
       network: window,
     })
     room.start()
+  }
+
+  function end() {
+    generation++
+    room?.stop()
+    room = null
+    media.stopMedia()
+    ended.value = true
+    phase.value = 'offline'
+  }
+
+  function retry() {
+    if (ended.value || phase.value === 'unauthorized') {
+      end()
+      return start()
+    }
+    if (phase.value === 'online' || phase.value === 'offline') room?.retry()
+  }
+
+  onMounted(() => {
+    store.reset()
+    window.addEventListener('pagehide', end)
+    void start()
   })
 
   onBeforeUnmount(() => {
-    disposed = true
-    room?.stop()
+    window.removeEventListener('pagehide', end)
+    end()
   })
 
   return {
-    phase,
+    phase, ended, end, retry,
     status: computed(() => roomStatus(store.state, phase.value)),
     send: (text: string) => room?.send(text),
     setConsent: (consentToAi: boolean) => room?.setConsent(consentToAi),
-    retry: () => room?.retry(),
   }
 }

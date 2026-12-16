@@ -1,40 +1,106 @@
+import { ref, shallowRef } from 'vue'
 import type { IceServer, PublicParticipant, ServerEvent, Signal } from '../../../shared/contracts/ws'
 import { createSignaling } from './signaling'
 
-export function useWebRtc() {
+export function useWebRtc(relay: boolean) {
   const local = shallowRef<MediaStream | null>(null)
   const remote = shallowRef<MediaStream | null>(null)
   const connection = shallowRef<RTCPeerConnection | null>(null)
-  const relay = useRoute().query.relay === '1'
+  const state = ref<'waiting' | 'connecting' | 'connected' | 'failed'>('waiting')
+  const unavailable = ref(false)
+  const requested = { audio: true, video: true }
+  const enabled = ref({ audio: false, video: false })
+  const available = ref({ audio: false, video: false })
+  let timeout: ReturnType<typeof setTimeout> | undefined
   let signaling: ReturnType<typeof createSignaling> | undefined
   let self: PublicParticipant | undefined
   let servers: IceServer[] = []
-  let disposed = false
+  let generation = 0
+
+  function refresh() {
+    for (const kind of ['audio', 'video'] as const) {
+      const track = local.value?.getTracks().find(t => t.kind === kind && t.readyState === 'live')
+      available.value[kind] = !!track
+      enabled.value[kind] = !!track?.enabled
+    }
+  }
+
+  function toggle(kind: 'audio' | 'video') {
+    if (!available.value[kind]) return
+    requested[kind] = !enabled.value[kind]
+    for (const track of local.value?.getTracks() ?? []) {
+      if (track.kind === kind && track.readyState === 'live') track.enabled = requested[kind]
+    }
+    refresh()
+  }
 
   async function prepare() {
+    const current = ++generation
+    unavailable.value = false
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true })
-      if (disposed) stream.getTracks().forEach(track => track.stop())
-      else local.value = stream
+      if (current !== generation) return stream.getTracks().forEach(track => track.stop())
+      local.value = stream
+      for (const track of stream.getTracks()) {
+        if (track.kind === 'audio' || track.kind === 'video') track.enabled = requested[track.kind]
+        track.onended = () => {
+          unavailable.value = true
+          refresh()
+        }
+      }
+      refresh()
     }
     catch {
-      // Permission denied or no device: join for chat and receive-only media.
+      if (current === generation) unavailable.value = true
     }
   }
 
   function disconnect() {
+    clearTimeout(timeout)
+    timeout = undefined
     signaling?.close()
     signaling = undefined
-    connection.value?.close()
+    const pc = connection.value
     connection.value = null
+    if (pc) {
+      pc.onicecandidate = pc.ontrack = pc.onconnectionstatechange = pc.oniceconnectionstatechange = null
+      pc.close()
+    }
+    remote.value?.getTracks().forEach(track => track.stop())
     remote.value = null
+    state.value = 'waiting'
+  }
+
+  function fail() {
+    disconnect()
+    state.value = 'failed'
+  }
+
+  function monitor(pc: RTCPeerConnection) {
+    const update = () => {
+      if (connection.value !== pc) return
+      if (pc.iceConnectionState === 'failed' || pc.connectionState === 'failed') return fail()
+      if (pc.connectionState === 'connected' && pc.iceConnectionState !== 'disconnected') {
+        clearTimeout(timeout)
+        timeout = undefined
+        state.value = 'connected'
+        return
+      }
+      state.value = 'connecting'
+      timeout ??= setTimeout(() => {
+        if (connection.value === pc) fail()
+      }, 15_000)
+    }
+    pc.onconnectionstatechange = pc.oniceconnectionstatechange = update
+    update()
   }
 
   function connect(send: (event: Signal) => void) {
     disconnect()
-    if (!self || disposed) return
+    if (!self) return
     const pc = new RTCPeerConnection({ iceServers: servers, iceTransportPolicy: relay ? 'relay' : 'all' })
     connection.value = pc
+    monitor(pc)
     const stream = new MediaStream()
     pc.ontrack = ({ track }) => {
       if (connection.value !== pc) return
@@ -53,7 +119,7 @@ export function useWebRtc() {
       for (const kind of ['audio', 'video']) pc.addTransceiver(kind, { direction: 'recvonly' })
     }
     signaling = createSignaling(pc, self.role, send)
-    void signaling.start().catch(() => { if (connection.value === pc) disconnect() })
+    void signaling.start().catch(() => { if (connection.value === pc) fail() })
   }
 
   function receive(event: ServerEvent, send: (event: Signal) => void) {
@@ -77,21 +143,23 @@ export function useWebRtc() {
       }
     }
     catch {
-      // A browser without working WebRTC can still use chat.
-      disconnect()
+      fail()
     }
   }
 
   function stopMedia() {
+    generation++
     disconnect()
-    local.value?.getTracks().forEach(track => track.stop())
+    for (const track of local.value?.getTracks() ?? []) {
+      track.onended = null
+      track.stop()
+    }
     local.value = null
+    self = undefined
+    servers = []
+    unavailable.value = false
+    refresh()
   }
 
-  onBeforeUnmount(() => {
-    disposed = true
-    stopMedia()
-  })
-
-  return { local, remote, prepare, receive, disconnect, stopMedia }
+  return { local, remote, state, unavailable, enabled, available, toggle, prepare, receive, disconnect, stopMedia }
 }
