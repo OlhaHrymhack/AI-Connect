@@ -1,8 +1,114 @@
-# AI-Connect
+# AI Connect
 
-Lean Software Factory на Claude Code + (згодом) продукт AI Connect.
+Відеодзвінок для двох людей з перекладом чату між українською та англійською і AI Copilot, який підказує відповідь або тему розмови. Без реєстрації: хост створює кімнату й ділиться посиланням.
 
-## Старт
+**Demo:** https://ai-connect-k8lc.onrender.com (безкоштовний тариф Render: після ~15 хвилин без запитів сервіс засинає, перший запит триває до хвилини, а кімнати зникають).
+**Резервний сценарій без другої людини:** `/demo` створює серверну кімнату з позначеним mock-співрозмовником, чат і AI працюють на тому самому коді та лімітах.
+**Відео демонстрації:** додає власниця після запису (NOT_RUN).
+
+## Що вміє
+
+- Кімната на 2 учасників за посиланням, живе 60 хвилин, стан лише в пам'яті сервера.
+- Відео й голос напряму між браузерами (WebRTC), із TURN як запасним шляхом (`?relay=1` примушує TURN).
+- Чат через WebSocket: reconnect, повторна відправка, підтвердження, ліміти.
+- Переклад повідомлень на мову одержувача (UK/EN) через OpenAI Responses API. **Мова визначається полем при вході в кімнату, а не мовою тексту.** Оригінал можна показати одним кліком.
+- AI Copilot («Відповідь» і «Тема»): відповідь приходить потоком (SSE).
+- AI вимкнений за замовчуванням: працює лише після явної згоди автора повідомлення, яку можна відкликати.
+
+## Швидкий старт
+
+Потрібні Node ≥ 22.13 і pnpm.
+
+```bash
+pnpm install
+cp .env.example .env     # заповніть значення локально, файл не потрапляє в git
+pnpm dev                 # http://localhost:3000
+```
+
+Без `NUXT_OPENAI_API_KEY` чат і відео працюють, а переклад та Copilot показують «Сервіс не налаштовано».
+
+| Команда | Дія |
+|---|---|
+| `pnpm test` | unit та integration (fake OpenAI сервер, без платних викликів) |
+| `pnpm run e2e` | Playwright у Chromium, потрібен локальний браузер |
+| `pnpm lint`, `pnpm typecheck` | статичні перевірки |
+| `pnpm build`, `pnpm start` | production-збірка й запуск |
+| `pnpm security` | `pnpm audit --prod` та перевірка секретів у репозиторії |
+| `pnpm eval` | до 4 платних запитів до OpenAI (якість перекладу), запускається вручну з ключем у `.env` |
+
+## Змінні середовища
+
+Лише імена, значень у репозиторії немає (`.env.example`).
+
+| Змінна | Призначення |
+|---|---|
+| `NUXT_OPENAI_API_KEY` | ключ OpenAI. Без нього AI вимкнений |
+| `NUXT_OPENAI_MODEL` | модель, за замовчуванням `gpt-5.4-nano` |
+| `NUXT_OPENAI_BASE_URL` | лише `https://api.openai.com/v1` або localhost (для тестів) |
+| `NUXT_ALLOWED_ORIGIN` | точний origin застосунку. Для POST і WS upgrade обов'язковий |
+| `NUXT_AI_GLOBAL_PER_HOUR`, `NUXT_AI_GLOBAL_PER_DAY` | глобальний бюджет AI-викликів (30 і 100) |
+| `NUXT_PRICE_INPUT_PER_MTOK`, `NUXT_PRICE_OUTPUT_PER_MTOK` | ціни для лічильника витрат у метриках |
+| `NUXT_TURN_KEY_ID`, `NUXT_TURN_API_TOKEN` | Cloudflare TURN, для відео між різними мережами |
+| `RENDER_VERIFIED_CLIENT_IP` | `true` лише за Cloudflare/Render: довіряти `CF-Connecting-IP` для лімітів |
+
+## Архітектура
+
+Один Nuxt 4 застосунок (Vue + Nitro) в одному Node-процесі. Медіа йде між браузерами й не проходить через сервер.
+
+```
+Browser A <== WebRTC (P2P / TURN) ==> Browser B
+    |  REST, WS /ws, SSE                 |
+    +------------> Nitro <---------------+ ---> OpenAI Responses API, Cloudflare TURN API
+                   rooms: Map (in-memory)
+```
+
+- **REST** створює кімнату й видає токен учасника, **WebSocket `/ws`** несе чат, сигналінг WebRTC й згоду, **SSE** стримить відповідь Copilot.
+- Усі WebSocket-обробники зареєстровані на рівні сервера (`server/plugins/websocket.ts`), бо h3 приймає upgrade на будь-якому шляху (ADR-012).
+- Клієнтський код за шарами: `src/features`, `src/entities`, `src/widgets`, `src/shared`; контракти й ліміти в `shared/contracts`.
+- Повний опис: `docs/ARCHITECTURE.md`, рішення з аргументацією: `docs/decisions.md` (ADR-001…012).
+
+## Безпека й ліміти (усі перевіряє сервер)
+
+- Токен прив'язаний до однієї кімнати, Origin має точно збігатися з `NUXT_ALLOWED_ORIGIN`, неаутентифікованих AI-шляхів немає.
+- 2 учасники на кімнату, 5 створень кімнат на IP за 10 хв, 50 живих кімнат, 20 входів на IP за хвилину.
+- Повідомлення до 1000 символів, 100 в історії, 100 подій за 10 с на учасника, таймаут автентифікації сокета 5 с.
+- AI: 10 викликів на хвилину й 50 на кімнату на учасника, глобально 30 на годину й 100 на добу.
+- Логи без текстів, імен і токенів. Заголовки: CSP `frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, `Permissions-Policy`.
+- IP для лімітів береться з `CF-Connecting-IP` лише за `RENDER_VERIFIED_CLIENT_IP=true`. Cloudflare відхиляє запити з підробленим заголовком, `X-Forwarded-For` не читається.
+
+## Trade-offs
+
+- **Стан у пам'яті.** Просто й швидко, але перезапуск чи засинання скидає кімнати та лічильники лімітів, а масштабування на кілька інстансів неможливе без спільного сховища. Один інстанс обраний свідомо.
+- **Render Free.** Безкоштовно, але сервіс засинає. Для демонстрації відкрийте сайт заздалегідь і не деплойте під час показу.
+- **Переклад за мовою входу, а не за мовою тексту.** Передбачувано й дешево, але інтерфейс поки не пояснює це біля вибору мови.
+- **Лише текстовий переклад.** Голос іде як є. Субтитри з голосу заплановані окремою функцією після релізу (розпізнавання в браузері, текст далі йде в чат).
+- **Тести з fake OpenAI.** Жодних платних викликів у CI. Реальну якість перевіряє `pnpm eval` вручну.
+
+## Обмеження й статус перевірок
+
+Підтверджено на задеплоєному сервісі: HTTPS, `/api/health` з SHA, WSS-чат двох учасників (smoke), переклад, SSE через проксі, відмова на чужому Origin та без Origin, ліміт створення кімнат.
+
+NOT_RUN (не подаємо як успішне):
+
+- відеодзвінок між двома різними мережами й через TURN (потрібні ключі Cloudflare TURN);
+- Copilot на проді та окремі ліміти для різних клієнтів з різних мереж;
+- зелений CI на GitHub для релізного коміту;
+- реальний rollback і `factory deploy`.
+
+Відомі обмеження: ліміти IPv6 рахуються за окремою адресою, а не за підмережею /64; спільна адреса (NAT) ділить ліміт створення кімнат; захист від мережевого DDoS лишається за Cloudflare і хостингом.
+
+## Деплой
+
+Render Web Service (Node, один інстанс, auto-deploy вимкнений): build `pnpm install --frozen-lockfile && pnpm run build`, start `pnpm run start`, health check `/api/health`. Ключі задаються лише в Render. Деталі та порядок перевірок: `docs/RENDER.md`. Фінальний деплой робить release gate фабрики через `scripts/deploy.mjs` із відкатом.
+
+---
+
+## Процес розробки: Lean Software Factory
+
+Продукт зібрано через власну фабрику на Claude Code (детермінований state machine, evidence-based gates, незалежні review та QA). Нижче її опис.
+
+
+### Старт
 
 1. Відкрийте репозиторій у `claude` й підтвердіть **trust dialog** (без нього `permissions.allow` ігноруються). Потрібен Claude Code ≥ 2.1.295, Node ≥ 22.13, git.
 2. Покладіть вимоги продукту в `docs/SPEC.md`.
@@ -10,7 +116,7 @@ Lean Software Factory на Claude Code + (згодом) продукт AI Connec
 4. Після згоди виконайте самі: `! node .factory/scripts/factory.mjs approve` (фіксує hashes захищених файлів і backlog).
 5. `/factory run`.
 
-## Команди
+### Команди
 
 У Claude Code (skill `factory`): `/factory bootstrap | run | continue | status | verify <T> | release <R>`.
 
@@ -31,7 +137,7 @@ Lean Software Factory на Claude Code + (згодом) продукт AI Connec
 | `... verify.mjs ci` | integrity + selftests + налаштовані перевірки |
 | `node --test .factory/tests/*.test.mjs` | selftests фабрики |
 
-## Як працює
+### Як працює
 
 `BACKLOG → READY → IN_PROGRESS → VERIFYING → REVIEWING → QA → DONE` (+ `BLOCKED`).
 
@@ -51,7 +157,7 @@ Lean Software Factory на Claude Code + (згодом) продукт AI Connec
 
 Промпти: `docs/prompts/user/`, `docs/prompts/agents/`, `docs/prompts/reusable/`, metadata — `.factory/prompts/invocations.jsonl`. Knowledge base (`docs/`) відкривається як Obsidian vault.
 
-## Що enforced, а що лише policy
+### Що enforced, а що лише policy
 
 | Обмеження | Механізм | Сила |
 |---|---|---|
@@ -67,7 +173,7 @@ Lean Software Factory на Claude Code + (згодом) продукт AI Connec
 | Переходи станів, gates, stale evidence | CLI/verify | детерміновано, якщо ними користуватися |
 | Не послаблювати тести й acceptance criteria | hash задачі, заборона видалення тестів, reviewer | послаблення assertions ловить лише reviewer |
 
-## Обмеження
+### Обмеження
 
 - Локальні hooks і Markdown **не є security boundary**. `state.json` та `evidence/` мають бути доступні скриптам, тож довільний скрипт агента може їх переписати. Справжній бар'єр — CI та branch protection на GitHub (увімкніть самі).
 - Файли не immutable: зміни виявляються, а не фізично неможливі. Той, хто може виконати `approve`, може перезафіксувати hashes; дивіться diff `.factory/integrity.json`.
@@ -79,7 +185,7 @@ Lean Software Factory на Claude Code + (згодом) продукт AI Connec
 - Виконання послідовне: одна активна задача.
 - Мережевий allowlist містить лише npm і GitHub; локальні порти дозволені. Live-перевірки з OpenAI і хостингом виконує власниця.
 
-## Перевірено
+### Перевірено
 
 **Selftests (23, fixtures + mock deploy):** вибір задач, залежності, переходи, DONE без evidence, failed tests/review/security, stale evidence, repair limit, blocked/незалежні задачі, recovery, protected artifacts, guard, release/post-deploy/rollback, відсутність дублювання стану, редакція секретів.
 
