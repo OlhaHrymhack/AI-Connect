@@ -6,7 +6,7 @@ import { LIMITS } from '../../../shared/contracts/limits'
 import type { RoomState } from '../../entities/room/model'
 import { useI18n } from '../../shared/i18n/useI18n'
 
-const props = defineProps<{ state: RoomState, online: boolean, access: RoomAccess }>()
+const props = defineProps<{ state: RoomState, online: boolean, access: RoomAccess, listening?: boolean }>()
 const emit = defineEmits<{ send: [text: string] }>()
 const { locale, t } = useI18n()
 
@@ -19,7 +19,7 @@ const name = (id: string) => props.state.participants.find(p => p.id === id)?.na
 const time = (at: number) => new Date(at).toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
 
 // The history is capped, so its length stops changing: watch the newest entry instead.
-watch(() => `${props.state.messages.at(-1)?.id}:${props.state.pending.length}`, async () => {
+watch(() => `${props.state.messages.at(-1)?.id}:${props.state.pending.length}:${props.listening}`, async () => {
   await nextTick()
   list.value?.scrollTo({ top: list.value.scrollHeight })
 })
@@ -72,6 +72,10 @@ function submit() {
       >
         <p class="label">{{ t('chat.sending') }}</p>
         <p class="wrap-anywhere whitespace-pre-wrap">{{ item.text }}</p>
+      </li>
+      <li v-if="listening" class="voice-chat-live max-w-[85%] self-end px-3 py-2 text-sm" data-testid="chat-voice-live">
+        <span class="voice-bars" aria-hidden="true"><i /><i /><i /><i /></span>
+        <span>{{ t('voice.chatListening') }}</span>
       </li>
     </ol>
     <p v-if="state.notice" role="status" class="text-sm text-danger">{{ t(state.notice === 'RATE_LIMITED' ? 'chat.notice.RATE_LIMITED' : 'chat.notice.INVALID') }}</p>

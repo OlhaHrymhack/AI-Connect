@@ -70,18 +70,38 @@ test('voice needs an explicit consent, then recognised speech reaches the other 
   await expect(toggle).toBeEnabled()
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
 
+  await expect(host.getByTestId('voice-hint')).toHaveText(ui('voice.hint'))
+  await expect(host.getByTestId('voice-rules')).toContainText(ui('voice.rule1Title'))
+  await expect(host.getByTestId('voice-language')).toContainText(ui('entry.langUk'))
+  await expect(host.getByTestId('chat-voice-live')).toHaveCount(0)
   await toggle.click()
-  await expect(host.getByTestId('voice-consent')).toContainText(ui('voice.consentBody'))
+  const consent = host.getByTestId('voice-consent')
+  await expect(consent).toContainText(ui('voice.consentBody'))
+  for (const point of ['voice.consentPoint1', 'voice.consentPoint2', 'voice.consentPoint3'] as const)
+    await expect(consent).toContainText(ui(point))
+  // The answer that starts listening is focused, Escape closes the question without starting anything.
+  await expect(host.getByTestId('voice-accept')).toBeFocused()
   expect(await sessions(host)).toEqual([])
+  await host.keyboard.press('Escape')
+  await expect(consent).toHaveCount(0)
+  expect(await sessions(host)).toEqual([])
+  await toggle.click()
+  await expect(consent).toBeVisible()
 
   await host.getByTestId('voice-decline').click()
   await expect(host.getByTestId('voice-consent')).toHaveCount(0)
+  await expect(host.getByTestId('voice-live')).toHaveCount(0)
   expect(await sessions(host)).toEqual([])
 
   await toggle.click()
   await host.getByTestId('voice-accept').click()
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
   expect(await sessions(host)).toEqual([{ lang: 'uk-UA', starts: 1, aborted: 0 }])
+  await expect(host.getByTestId('voice-live')).toBeVisible()
+  await expect(host.getByTestId('voice-hint')).toHaveCount(0)
+  // The chat shows that it is being listened to, and the rules about pauses stay on screen.
+  await expect(host.getByTestId('chat-voice-live')).toContainText(ui('voice.chatListening'))
+  await expect(host.getByTestId('voice-rules')).toContainText(ui('voice.rule2Title'))
 
   await recognised(host, 'привіт як')
   await recognised(host, 'справи у вас')
@@ -109,6 +129,8 @@ test('turning the microphone off or withdrawing the consent stops listening, err
   await expect(toggle).toBeDisabled()
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
   await expect(host.getByTestId('voice-note')).toHaveText(ui('voice.needMic'))
+  await expect(host.getByTestId('chat-voice-live')).toHaveCount(0)
+  await expect(host.getByTestId('voice-live')).toHaveCount(0)
   expect((await sessions(host))[0]!.aborted).toBe(1)
 
   await host.getByRole('button', { name: ui('room.microphone') }).click()
@@ -134,6 +156,10 @@ test('the recognition language follows the language of the participant and the c
   await guest.getByTestId('voice-toggle').click()
   await guest.getByTestId('voice-accept').click()
   expect(await sessions(guest)).toEqual([{ lang: 'en-US', starts: 1, aborted: 0 }])
+  // The interface language does not change the language that is recognised, and the card says which one it is.
+  await expect(guest.getByTestId('voice-language')).toContainText(uiIn('en', 'entry.langEn'))
+  await guest.getByRole('button', { name: 'UK', exact: true }).click()
+  await expect(guest.getByTestId('voice-language')).toContainText(ui('entry.langEn'))
 
   await recognised(guest, 'hello how are you')
   await expect(host.getByTestId('message').filter({ hasText: 'hello how are you' }).getByTestId('voice-mark')).toHaveCount(1, { timeout: 8000 })
