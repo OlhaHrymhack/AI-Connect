@@ -239,7 +239,9 @@ test('anti-loop: a role cannot be rerun endlessly for one task', () => {
   const f = fixture();
   f.ok(f.F('start', 'T-001'));
   const call = { tool_name: 'Agent', tool_input: { subagent_type: 'reviewer', prompt: 'review' } };
-  for (let i = 0; i < 4; i++) {
+  const { maxAgentRunsPerTask } = JSON.parse(f.read('.factory/config.json'));
+  assert.ok(Number.isSafeInteger(maxAgentRunsPerTask) && maxAgentRunsPerTask > 0);
+  for (let i = 0; i < maxAgentRunsPerTask; i++) {
     f.ok(f.hook('guard', call));
     f.ok(f.hook('trace', { hook_event_name: 'PreToolUse', tool_use_id: `t${i}`, ...call }));
   }
