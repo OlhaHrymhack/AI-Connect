@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { saveAccess } from '../../src/entities/participant/session'
+import HomeGuide from '../../src/features/onboarding/HomeGuide.vue'
 import EntryForm from '../../src/features/room-entry/EntryForm.vue'
 import { createRoom } from '../../src/shared/api/rooms'
 import { errorKey } from '../../src/shared/i18n/messages'
@@ -43,6 +44,7 @@ async function openByCode() {
       <h1 class="font-display text-3xl uppercase text-balance lg:text-5xl">{{ t('hero.title') }}</h1>
       <p class="max-w-prose text-muted">{{ t('hero.text') }}</p>
       <NuxtLink to="/demo" class="choice self-start text-accent-soft">{{ t('hero.demo') }}</NuxtLink>
+      <HomeGuide />
       <p class="label border-t border-line pt-3">{{ t('hero.facts') }}</p>
     </section>
 
