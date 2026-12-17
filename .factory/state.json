@@ -351,10 +351,19 @@
       "updatedAt": "2026-12-17T19:16:35.175Z"
     },
     "T-029": {
-      "status": "READY",
+      "status": "DONE",
       "attempts": 0,
-      "evidence": [],
-      "updatedAt": "2026-12-17T17:20:11.857Z"
+      "evidence": [
+        ".factory/evidence/tasks/T-029-verify-20261217T191939147Z-ab71a5.json",
+        ".factory/evidence/tasks/T-029-verify-20261217T192058985Z-20612b.json",
+        ".factory/evidence/reviews/T-029-review-20261217T192138294Z-e3ba1d.json"
+      ],
+      "updatedAt": "2026-12-17T19:21:55.548Z",
+      "taskHash": "09ebb9c4c8cab530",
+      "minRisk": "BALANCED",
+      "baseRevision": "d0b55dbe052d92e51a00f30f2b8391223ff3864b",
+      "nextAction": null,
+      "commit": "702a3f9781d02f6badc88eea0b2c518230809134"
     },
     "T-030": {
       "status": "READY",
@@ -369,7 +378,7 @@
       "updatedAt": "2026-12-17T18:55:00.925Z"
     }
   },
-  "updatedAt": "2026-12-17T19:16:35.175Z",
-  "lastResult": "T-027: DONE",
-  "lastHandoff": "handoffs/T-027"
+  "updatedAt": "2026-12-17T19:21:55.551Z",
+  "lastResult": "T-029: DONE",
+  "lastHandoff": "handoffs/T-029"
 }
