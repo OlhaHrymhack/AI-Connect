@@ -80,3 +80,31 @@ test('translation follows recipient language, manual retry is authenticated and 
     await guest.close()
   }
 })
+
+test('two active rooms keep chat and restored histories separate', async ({ browser }) => {
+  const enter = async (name: string) => {
+    const page = await browser.newPage()
+    await page.goto('/')
+    await page.getByLabel('Your Display Name').fill(name)
+    await page.getByRole('button', { name: 'Create room & get link' }).click()
+    await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'waiting')
+    return page
+  }
+  const a = await enter('Host A')
+  const b = await enter('Host B')
+  try {
+    expect(a.url()).not.toBe(b.url())
+    await say(a, 'Private A')
+    await say(b, 'Private B')
+    for (const [page, text] of [[a, 'Private A'], [b, 'Private B']] as const) {
+      await expect(page.getByTestId('message')).toHaveCount(1)
+      await expect(page.getByTestId('message')).toContainText(text)
+      await page.reload()
+      await expect(page.getByTestId('message')).toHaveCount(1)
+      await expect(page.getByTestId('message')).toContainText(text)
+    }
+  }
+  finally {
+    await Promise.all([a.close(), b.close()])
+  }
+})

@@ -9,5 +9,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["tests/*.ts", "tests/unit/**/*.ts", "tests/integration/**/*.ts", "tests/e2e/**/*.ts", "playwright.config.ts", "vitest.config.ts"]
+  "include": ["tests/*.ts", "tests/unit/**/*.ts", "tests/integration/**/*.ts", "tests/e2e/**/*.ts", "playwright.config.ts", "vitest.config.ts", "vitest.eval.config.ts", "tests/evals/**/*.ts"]
 }
