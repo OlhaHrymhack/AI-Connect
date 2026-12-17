@@ -34,10 +34,6 @@ async function openByCode() {
 <template>
   <main class="grid flex-1 items-center gap-8 py-8 lg:grid-cols-12">
     <section class="panel relative flex flex-col gap-6 overflow-hidden bg-well lg:col-span-7">
-      <div class="label flex flex-col tabular-nums" aria-hidden="true">
-        <span>35°01'10.7"N</span>
-        <span>33°12'34.4"E</span>
-      </div>
       <p class="label text-accent">// VIDEO CHATTING</p>
       <h1 class="font-display text-3xl uppercase text-balance lg:text-5xl">Video calls without language barriers.</h1>
       <p class="max-w-prose text-muted">

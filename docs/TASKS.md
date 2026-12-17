@@ -294,7 +294,7 @@ Unit для cleanup і станів з fake PeerConnection; e2e: mute/camera, en
 Застосунок доступний за HTTPS у день 1, деплой відтворюваний.
 
 ### Context
-SPEC §9, §10; project.md (Деплой); ADR-008. Render і Cloudflare чекають погодження (припущення). Factory `deploy` доступний лише після release gate, тому перший деплой робить власниця з Render UI.
+SPEC §9, §10; project.md (Деплой); ADR-008. Оновлено 2026-12-17: сервіс Render (Free, Frankfurt, auto-deploy Off) створено, перший деплой коміту 09331ac виконано в Render UI, smoke і healthcheck пройшли на https://ai-connect-k8lc.onrender.com. Лишаються SSE через проксі (тимчасовий ендпоінт без AI, потім видалити) і запис результатів у handoff. Cloudflare TURN чекає погодження (припущення). Factory `deploy` доступний лише після release gate, тому перший деплой робить власниця з Render UI.
 
 ### Scope
 `scripts/deploy.mjs` (deploy, rollback), healthcheck і smoke скрипти, опис налаштувань сервісу, перевірка proxy-заголовка IP.
