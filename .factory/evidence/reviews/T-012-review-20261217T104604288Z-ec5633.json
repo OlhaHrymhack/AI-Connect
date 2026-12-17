@@ -1,0 +1,17 @@
+{
+  "runId": "20261217T104604288Z-ec5633",
+  "id": "T-012",
+  "gate": "review",
+  "timestamp": "2026-12-17T10:46:04.288Z",
+  "sourceHash": "8bb0cd6b5f30cf57",
+  "configHash": "4d941f88662b099f",
+  "revision": "515b5e35f8b72697b7d9c7d638c732346b1e8932",
+  "result": "PASS",
+  "taskHash": "718d37e1dfc5d5c3",
+  "report": {
+    "taskId": "T-012",
+    "sourceHash": "8bb0cd6b5f30cf57",
+    "verdict": "PASS",
+    "findings": []
+  }
+}

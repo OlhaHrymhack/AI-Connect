@@ -1,0 +1,30 @@
+{
+  "runId": "20261217T104433011Z-dee4b1",
+  "id": "T-012",
+  "gate": "review",
+  "timestamp": "2026-12-17T10:44:33.011Z",
+  "sourceHash": "6ca1442d348fbaaa",
+  "configHash": "4d941f88662b099f",
+  "revision": "515b5e35f8b72697b7d9c7d638c732346b1e8932",
+  "result": "PASS",
+  "taskHash": "718d37e1dfc5d5c3",
+  "report": {
+    "taskId": "T-012",
+    "sourceHash": "6ca1442d348fbaaa",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "file": "tests/e2e/security.spec.ts:38",
+        "explanation": "The log test waits for the listening banner and then checks only for forbidden strings. It passes with no request logs at all. I found no server logger emitting the method, status, duration and generated request ID specified in ARCHITECTURE §13.",
+        "fix": "Add a request-completion logger with an explicit four-field allowlist. Assert the captured output includes those fields for successful and failed requests and retains the existing privacy checks."
+      },
+      {
+        "severity": "LOW",
+        "file": "server/services/ai/openai.ts:31",
+        "explanation": "The SDK inherits OPENAI_LOG from the environment. At debug level it can log non-JSON upstream error bodies, including echoed private text. The production log test runs only with default SDK logging and JSON errors.",
+        "fix": "Explicitly disable SDK logging and test with OPENAI_LOG=debug and a plain-text fake upstream failure containing a private marker."
+      }
+    ]
+  }
+}
