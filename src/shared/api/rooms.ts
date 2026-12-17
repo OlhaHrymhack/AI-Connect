@@ -1,6 +1,8 @@
-import type { ApiError, Entry, RoomAccess } from '../../../shared/contracts/rest'
+import type { ApiError, ApiErrorCode, Entry, RoomAccess } from '../../../shared/contracts/rest'
 
-type Result = { ok: true, access: RoomAccess } | { ok: false, error: ApiError }
+/** `UNREACHABLE` is produced here, when no answer came from the server at all. */
+export interface RoomError { code: ApiErrorCode | 'UNREACHABLE', message: string }
+type Result = { ok: true, access: RoomAccess } | { ok: false, error: RoomError }
 
 async function post(url: string, entry: Entry & { demo?: boolean }): Promise<Result> {
   try {
@@ -13,7 +15,7 @@ async function post(url: string, entry: Entry & { demo?: boolean }): Promise<Res
     return response.ok ? { ok: true, access: data as RoomAccess } : { ok: false, error: data as ApiError }
   }
   catch {
-    return { ok: false, error: { code: 'INVALID', message: 'The server is unreachable. Try again.' } }
+    return { ok: false, error: { code: 'UNREACHABLE', message: 'The server is unreachable.' } }
   }
 }
 

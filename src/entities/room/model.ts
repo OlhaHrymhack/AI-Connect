@@ -12,7 +12,8 @@ export interface RoomState {
   /** Sent but not yet confirmed; re-sent after a reconnect, the server drops repeats. */
   pending: { clientMessageId: string, text: string, consentVersion?: number }[]
   metrics?: Metrics
-  notice: string | null
+  /** Error code from the server; the interface picks the wording. */
+  notice: 'INVALID' | 'RATE_LIMITED' | null
 }
 
 export type RoomStatus = 'waiting' | 'connected' | 'disconnected' | 'error'
@@ -84,7 +85,7 @@ export function applyServerEvent(state: RoomState, event: ServerEvent): void {
       state.notice = null
       break
     case 'error':
-      state.notice = event.message
+      state.notice = event.code
       break
   }
 }

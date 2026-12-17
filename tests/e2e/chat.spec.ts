@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
+import { ui } from './ui'
 
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map(context => context.close()))
@@ -8,24 +9,24 @@ async function pair(browser: Browser, guestName = 'John') {
   const open = async () => (await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] })).newPage()
   const host = await open()
   await host.goto('/')
-  await host.getByLabel('Your Display Name').fill('Olena')
-  await host.getByRole('button', { name: 'Create room & get link' }).click()
+  await host.getByLabel(ui('entry.name')).fill('Olena')
+  await host.getByRole('button', { name: ui('home.create') }).click()
   await expect(host.getByTestId('status')).toHaveAttribute('data-status', 'waiting')
-  await host.getByRole('button', { name: 'Copy invite' }).click()
+  await host.getByRole('button', { name: ui('invite.copy') }).click()
   const invite = await host.evaluate(() => navigator.clipboard.readText())
   expect(invite).toBe(host.url())
 
   const guest = await open()
   await guest.goto(invite)
-  await guest.getByLabel('Your Display Name').fill(guestName)
-  await guest.getByRole('button', { name: 'Join room' }).click()
+  await guest.getByLabel(ui('entry.name')).fill(guestName)
+  await guest.getByRole('button', { name: ui('entry.join') }).click()
   for (const page of [host, guest]) await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'connected')
   return { host, guest }
 }
 
 const say = async (page: Page, text: string) => {
   await page.getByRole('textbox', { name: 'Повідомлення' }).fill(text)
-  await page.getByRole('button', { name: 'Send' }).click()
+  await page.getByRole('button', { name: ui('chat.send') }).click()
 }
 
 // This spec creates exactly as many rooms as one address may (5): share a room before adding a test.
@@ -68,12 +69,12 @@ test('consent can be switched in the room', async ({ browser }) => {
   const consent = host.getByRole('checkbox')
   await expect(consent).not.toBeChecked()
   await consent.click()
-  await expect(host.getByText('AI context consent: ON')).toBeVisible()
+  await expect(host.getByText(`${ui('room.consentState')}: ${ui('room.on')}`)).toBeVisible()
   await expect(consent).toBeChecked()
   await host.reload()
   await expect(host.getByRole('checkbox')).toBeChecked()
   await host.getByRole('checkbox').click()
-  await expect(host.getByText('AI context consent: OFF')).toBeVisible()
+  await expect(host.getByText(`${ui('room.consentState')}: ${ui('room.off')}`)).toBeVisible()
   await expect(host.getByRole('checkbox')).not.toBeChecked()
 })
 

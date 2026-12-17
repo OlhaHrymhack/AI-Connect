@@ -3,16 +3,20 @@
 import { clearAccess, loadAccess, saveAccess } from '../../entities/participant/session'
 import EntryForm from '../../features/room-entry/EntryForm.vue'
 import { joinRoom } from '../../shared/api/rooms'
+import { errorKey } from '../../shared/i18n/messages'
+import { useI18n } from '../../shared/i18n/useI18n'
 import RoomView from './RoomView.vue'
 import type { ApiErrorCode, Entry, RoomAccess } from '../../../shared/contracts/rest'
 
 const props = defineProps<{ roomId: string }>()
+const { t } = useI18n()
 
 // Session storage exists only in the browser, so the view is decided after mount.
 const ready = ref(false)
 const access = ref<RoomAccess | null>(null)
 const pending = ref(false)
-const error = ref<string | null>(null)
+const errorCode = ref<string | null>(null)
+const error = computed(() => errorCode.value ? t(errorKey(errorCode.value)) : null)
 const blocked = ref<ApiErrorCode | null>(null)
 
 onMounted(() => {
@@ -27,7 +31,7 @@ function rejoin() {
 
 async function join(entry: Entry) {
   pending.value = true
-  error.value = null
+  errorCode.value = null
   const result = await joinRoom(props.roomId, entry)
   pending.value = false
   if (result.ok) {
@@ -36,7 +40,7 @@ async function join(entry: Entry) {
     return
   }
   if (result.error.code === 'ROOM_FULL' || result.error.code === 'ROOM_NOT_FOUND') blocked.value = result.error.code
-  else error.value = result.error.message
+  else errorCode.value = result.error.code
 }
 </script>
 
@@ -45,17 +49,15 @@ async function join(entry: Entry) {
   <main v-else class="flex flex-1 items-center justify-center py-8">
     <section v-if="ready && blocked" class="panel flex w-full max-w-lg flex-col gap-4" role="alert">
       <p class="label text-danger">{{ blocked === 'ROOM_FULL' ? '403 // ROOM_FULL' : '404 // ROOM_NOT_FOUND' }}</p>
-      <h1 class="font-display text-2xl uppercase">{{ blocked === 'ROOM_FULL' ? 'Кімната заповнена' : 'Кімнату не знайдено' }}</h1>
-      <p class="text-muted">
-        {{ blocked === 'ROOM_FULL' ? 'У кімнаті вже двоє учасників.' : 'Її не існує або минуло 60 хвилин.' }}
-      </p>
-      <NuxtLink to="/" class="cta text-center">Нова кімната</NuxtLink>
+      <h1 class="font-display text-2xl uppercase">{{ t(blocked === 'ROOM_FULL' ? 'gate.fullTitle' : 'gate.missingTitle') }}</h1>
+      <p class="text-muted">{{ t(blocked === 'ROOM_FULL' ? 'gate.fullText' : 'gate.missingText') }}</p>
+      <NuxtLink to="/" class="cta text-center">{{ t('gate.newRoom') }}</NuxtLink>
     </section>
 
     <section v-else-if="ready" class="panel flex w-full max-w-lg flex-col gap-4">
       <p class="label text-accent">// INVITATION</p>
-      <h1 class="font-display text-2xl uppercase">Приєднатися до кімнати</h1>
-      <EntryForm submit-label="Join room" :pending="pending" :error="error" @submit="join" />
+      <h1 class="font-display text-2xl uppercase">{{ t('gate.joinTitle') }}</h1>
+      <EntryForm :submit-label="t('entry.join')" :pending="pending" :error="error" @submit="join" />
     </section>
   </main>
 </template>

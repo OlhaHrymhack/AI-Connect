@@ -4,9 +4,11 @@ import MessageText from './MessageText.vue'
 import type { RoomAccess } from '../../../shared/contracts/rest'
 import { LIMITS } from '../../../shared/contracts/limits'
 import type { RoomState } from '../../entities/room/model'
+import { useI18n } from '../../shared/i18n/useI18n'
 
 const props = defineProps<{ state: RoomState, online: boolean, access: RoomAccess }>()
 const emit = defineEmits<{ send: [text: string] }>()
+const { locale, t } = useI18n()
 
 const hasRecipient = computed(() => props.state.participants.some(p => p.id !== props.state.selfId && p.online))
 const consent = computed(() => props.state.participants.find(p => p.id === props.state.selfId)?.consentToAi)
@@ -14,7 +16,7 @@ const hasContext = computed(() => props.state.messages.some(m => m.aiAllowed))
 const draft = ref('')
 const list = useTemplateRef<HTMLElement>('list')
 const name = (id: string) => props.state.participants.find(p => p.id === id)?.name ?? '—'
-const time = (at: number) => new Date(at).toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' })
+const time = (at: number) => new Date(at).toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
 
 // The history is capped, so its length stops changing: watch the newest entry instead.
 watch(() => `${props.state.messages.at(-1)?.id}:${props.state.pending.length}`, async () => {
@@ -30,10 +32,11 @@ function submit() {
 </script>
 
 <template>
-  <section class="panel flex h-[70dvh] min-h-96 min-w-0 flex-col gap-3" aria-label="Чат">
+  <section class="panel flex h-[70dvh] min-h-96 min-w-0 flex-col gap-3" :aria-label="t('chat.aria')">
+
     <p class="label text-accent">// CHAT</p>
     <ol ref="list" class="flex flex-1 flex-col gap-3 overflow-y-auto" aria-live="polite">
-      <li v-if="!state.messages.length && !state.pending.length" class="text-sm text-muted">Повідомлень ще немає.</li>
+      <li v-if="!state.messages.length && !state.pending.length" class="text-sm text-muted">{{ t('chat.empty') }}</li>
       <li
         v-for="message in state.messages"
         :key="message.id"
@@ -41,7 +44,7 @@ function submit() {
         class="max-w-[85%] rounded-sm border border-line px-3 py-2"
         :class="message.senderId === state.selfId ? 'self-end bg-accent-deep' : 'self-start bg-well'"
       >
-        <p class="label wrap-anywhere">{{ message.senderId === state.selfId ? 'Ви' : name(message.senderId) }} · {{ time(message.sentAt) }}</p>
+        <p class="label wrap-anywhere">{{ message.senderId === state.selfId ? t('chat.you') : name(message.senderId) }} · {{ time(message.sentAt) }}</p>
         <MessageText :message="message" :access="access" :online="online" :has-recipient="hasRecipient" />
       </li>
       <li
@@ -49,11 +52,11 @@ function submit() {
         :key="item.clientMessageId"
         class="max-w-[85%] self-end rounded-sm border border-dashed border-line px-3 py-2 opacity-60"
       >
-        <p class="label">Надсилається…</p>
+        <p class="label">{{ t('chat.sending') }}</p>
         <p class="wrap-anywhere whitespace-pre-wrap">{{ item.text }}</p>
       </li>
     </ol>
-    <p v-if="state.notice" role="status" class="text-sm text-danger">{{ state.notice }}</p>
+    <p v-if="state.notice" role="status" class="text-sm text-danger">{{ t(state.notice === 'RATE_LIMITED' ? 'chat.notice.RATE_LIMITED' : 'chat.notice.INVALID') }}</p>
     <CopilotPanel
       v-if="online && consent"
       :access="access"
@@ -65,12 +68,12 @@ function submit() {
       <input
         v-model="draft"
         class="field min-w-0 flex-1"
-        aria-label="Повідомлення"
+        :aria-label="t('chat.input')"
         autocomplete="off"
-        placeholder="Напишіть повідомлення"
+        :placeholder="t('chat.placeholder')"
         :maxlength="LIMITS.messageLength"
       >
-      <button type="submit" class="cta w-auto" :disabled="!online || !draft.trim()">Send</button>
+      <button type="submit" class="cta w-auto" :disabled="!online || !draft.trim()">{{ t('chat.send') }}</button>
     </form>
   </section>
 </template>

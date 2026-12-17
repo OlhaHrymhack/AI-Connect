@@ -3,6 +3,7 @@ import { useRoomStore } from '../../entities/room/store'
 import { usePlayback } from '../../features/call/usePlayback'
 import { useWebRtc } from '../../features/call/useWebRtc'
 import { useRoomSocket } from '../../features/messaging/useRoomSocket'
+import { useI18n } from '../../shared/i18n/useI18n'
 import AiMetrics from '../chat/AiMetrics.vue'
 import ChatPanel from '../chat/ChatPanel.vue'
 import InvitePanel from './InvitePanel.vue'
@@ -12,11 +13,12 @@ const props = defineProps<{ access: RoomAccess }>()
 const emit = defineEmits<{ rejoin: [] }>()
 
 const store = useRoomStore()
+const { t } = useI18n()
 const call = useWebRtc(useRoute().query.relay === '1')
 const { local, remote, state: videoState, enabled, available, unavailable, toggle } = call
 const player = useTemplateRef<HTMLVideoElement>('player')
 const { blocked, play } = usePlayback(player, remote)
-const videoLabels = { waiting: 'Очікування', connecting: 'Підключення…', connected: 'На зв’язку', failed: 'Немає з’єднання' }
+const videoLabels = { waiting: 'room.videoWaiting', connecting: 'room.videoConnecting', connected: 'room.videoConnected', failed: 'room.videoFailedState' } as const
 const { phase, status, send, setConsent, retry, ended, end } = useRoomSocket(props.access, call)
 
 const self = computed(() => store.state.participants.find(p => p.id === store.state.selfId))
@@ -30,67 +32,62 @@ function toggleConsent(box: HTMLInputElement) {
   setConsent(wanted)
 }
 
-const labels = { waiting: 'Чекаємо на співрозмовника', connected: 'Співрозмовник на зв\'язку', disconnected: 'Немає зв\'язку', error: 'Помилка' }
-const reasons: Partial<Record<typeof phase.value, string>> = {
-  expired: 'Термін дії кімнати (60 хвилин) минув.',
-  unauthorized: 'Сесія більше не дійсна: кімната прострочена або сервер перезапущено.',
-  replaced: 'Кімнату відкрито в іншому вікні з тим самим доступом.',
-}
+const labels = { waiting: 'room.waiting', connected: 'room.connected', disconnected: 'room.disconnected', error: 'room.error' } as const
+const reasons = { expired: 'room.expired', unauthorized: 'room.unauthorized', replaced: 'room.replaced' } as const
 </script>
 
 <template>
   <main class="grid flex-1 content-start gap-4 py-6 lg:grid-cols-12">
     <section class="panel flex min-w-0 flex-col gap-4 lg:col-span-5">
       <div class="flex flex-col gap-1" role="status">
-        <p class="label">Room #{{ access.roomId }}</p>
+        <p class="label">{{ t('room.label', { id: access.roomId }) }}</p>
         <p
           class="font-display text-xl uppercase"
           :class="{ 'text-success': status === 'connected', 'text-danger': status === 'error' || status === 'disconnected' }"
           data-testid="status"
           :data-status="status"
         >
-          {{ ended ? 'Дзвінок завершено' : labels[status] }}
+          {{ ended ? t('room.ended') : t(labels[status]) }}
         </p>
         <p v-if="peer" class="wrap-anywhere text-sm text-muted">{{ peer.name }} · {{ peer.language.toUpperCase() }}</p>
         <p v-if="!ended && !online && status !== 'error'" class="text-sm text-muted">
-          {{ phase === 'offline' ? 'Автоматичні спроби вичерпано.' : 'Підключення до сервера…' }}
+          {{ phase === 'offline' ? t('room.exhausted') : t('room.connectingServer') }}
         </p>
       </div>
 
-      <button v-if="ended" type="button" class="cta" @click="retry">Повернутися до дзвінка</button>
-      <button v-else-if="phase === 'offline'" type="button" class="cta" @click="retry">Підключитися знову</button>
+      <button v-if="ended" type="button" class="cta" @click="retry">{{ t('room.back') }}</button>
+      <button v-else-if="phase === 'offline'" type="button" class="cta" @click="retry">{{ t('common.reconnect') }}</button>
 
       <div v-if="status === 'error'" class="flex flex-col gap-3" role="alert">
-        <p>{{ reasons[phase] }}</p>
+        <p>{{ phase in reasons ? t(reasons[phase as keyof typeof reasons]) : '' }}</p>
         <template v-if="phase === 'unauthorized'">
           <!-- The server also answers 4001 to a too slow first message, so keep the token unless asked. -->
-          <button type="button" class="choice" @click="retry">Спробувати ще раз</button>
-          <button type="button" class="choice" @click="emit('rejoin')">Увійти знову</button>
+          <button type="button" class="choice" @click="retry">{{ t('room.tryAgain') }}</button>
+          <button type="button" class="choice" @click="emit('rejoin')">{{ t('room.rejoin') }}</button>
         </template>
-        <NuxtLink to="/" class="cta text-center">Нова кімната</NuxtLink>
+        <NuxtLink to="/" class="cta text-center">{{ t('gate.newRoom') }}</NuxtLink>
       </div>
 
       <template v-else-if="!ended">
         <div class="flex flex-wrap justify-between gap-2 border-t border-line pt-3 font-mono text-xs uppercase" role="status">
-          <span :class="online ? 'text-success' : 'text-muted'">Чат · {{ online ? 'Онлайн' : 'Офлайн' }}</span>
+          <span :class="online ? 'text-success' : 'text-muted'">{{ t(online ? 'room.chatOnline' : 'room.chatOffline') }}</span>
           <span data-testid="video-status" :data-state="videoState" :class="{ 'text-danger': videoState === 'failed' }">
-            Відео · {{ videoLabels[videoState] }}
+            {{ t('room.video', { state: t(videoLabels[videoState]) }) }}
           </span>
         </div>
         <p v-if="unavailable" class="text-sm text-accent-soft" role="status">
-          Немає доступу до камери або мікрофона. Чат і перегляд відео співрозмовника доступні.
-          Перевірте дозволи браузера й поверніться до дзвінка.
+          {{ t('room.noMedia') }}
         </p>
         <div v-if="videoState === 'failed'" class="flex flex-col gap-2" role="alert">
-          <p class="text-sm">Не вдалося з’єднати відео. Ви можете продовжити розмову в чаті.</p>
-          <button type="button" class="choice" @click="retry">Повторити відеоз’єднання</button>
+          <p class="text-sm">{{ t('room.videoFailed') }}</p>
+          <button type="button" class="choice" @click="retry">{{ t('room.videoRetry') }}</button>
         </div>
         <div v-if="local || remote" class="relative aspect-video overflow-hidden rounded-sm border border-line bg-black">
           <video
             v-if="remote"
             ref="player"
             data-testid="remote-video"
-            aria-label="Співрозмовник"
+            :aria-label="t('room.remoteVideo')"
             class="absolute inset-0 size-full object-contain"
             :srcObject="remote"
             playsinline
@@ -99,7 +96,7 @@ const reasons: Partial<Record<typeof phase.value, string>> = {
           <video
             v-if="local"
             data-testid="local-video"
-            aria-label="Ваше відео"
+            :aria-label="t('room.localVideo')"
             class="absolute -scale-x-100 object-cover"
             :class="remote ? 'right-2 bottom-2 aspect-video w-1/3 rounded-sm border border-line' : 'inset-0 size-full'"
             :srcObject="local"
@@ -108,15 +105,15 @@ const reasons: Partial<Record<typeof phase.value, string>> = {
             playsinline
           />
         </div>
-        <button v-if="blocked" type="button" class="cta" @click="play">Відтворити зі звуком</button>
-        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Керування дзвінком">
+        <button v-if="blocked" type="button" class="cta" @click="play">{{ t('room.playSound') }}</button>
+        <div class="flex flex-wrap items-center gap-2" role="group" :aria-label="t('room.controls')">
           <button
             v-for="kind in (['audio', 'video'] as const)"
             :key="kind"
             type="button"
             class="choice flex size-11 items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
-            :aria-label="kind === 'audio' ? 'Мікрофон' : 'Камера'"
-            :title="(kind === 'audio' ? 'Мікрофон' : 'Камера') + (enabled[kind] ? ' увімкнено' : ' вимкнено')"
+            :aria-label="t(kind === 'audio' ? 'room.microphone' : 'room.camera')"
+            :title="t(kind === 'audio' ? 'room.microphone' : 'room.camera') + ' ' + t(enabled[kind] ? 'room.mediaOn' : 'room.mediaOff')"
             :aria-pressed="enabled[kind]"
             :disabled="!available[kind]"
             @click="toggle(kind)"
@@ -131,7 +128,7 @@ const reasons: Partial<Record<typeof phase.value, string>> = {
             <svg viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true">
               <path d="M1 13Q12 2 23 13v2l-4 3-4-4 1-2q-4-2-8 0l1 2-4 4-4-3z" />
             </svg>
-            Завершити дзвінок
+            {{ t('room.endCall') }}
           </button>
         </div>
         <InvitePanel :room-id="access.roomId" />
@@ -143,7 +140,7 @@ const reasons: Partial<Record<typeof phase.value, string>> = {
             :disabled="!online"
             @change="toggleConsent($event.target as HTMLInputElement)"
           >
-          <span>Дозволяю AI-переклад і Copilot: тексти моїх повідомлень надсилаються в OpenAI. AI context consent: <strong>{{ self?.consentToAi ? 'ON' : 'OFF' }}</strong></span>
+          <span>{{ t('room.consent') }} {{ t('room.consentState') }}: <strong>{{ t(self?.consentToAi ? 'room.on' : 'room.off') }}</strong></span>
         </label>
       </template>
     </section>

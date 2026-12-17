@@ -1,17 +1,18 @@
 import { expect, test, type Page } from '@playwright/test'
+import { ui } from './ui'
 
 const enter = async (page: Page, name: string, button: string) => {
-  await page.getByLabel('Your Display Name').fill(name)
+  await page.getByLabel(ui('entry.name')).fill(name)
   await page.getByRole('button', { name: button }).click()
 }
 
 test('host creates a room, a guest joins by link, a third person is refused', async ({ page, browser }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Create room & get link' }).click()
+  await page.getByRole('button', { name: ui('home.create') }).click()
   await expect(page.getByRole('alert')).toContainText('1–40')
 
   await expect(page.getByRole('checkbox')).not.toBeChecked()
-  await enter(page, 'Olena', 'Create room & get link')
+  await enter(page, 'Olena', ui('home.create'))
   await expect(page).toHaveURL(/\/room\/[a-z2-7]{12}$/)
   const invite = await page.getByTestId('invite-link').innerText()
   expect(invite).toBe(page.url())
@@ -21,19 +22,19 @@ test('host creates a room, a guest joins by link, a third person is refused', as
 
   const guest = await (await browser.newContext()).newPage()
   await guest.goto(invite)
-  await enter(guest, 'John', 'Join room')
+  await enter(guest, 'John', ui('entry.join'))
   await expect(guest.getByTestId('invite-link')).toBeVisible()
   expect(guest.url()).toBe(invite)
 
   const third = await (await browser.newContext()).newPage()
   await third.goto(invite)
-  await enter(third, 'Eve', 'Join room')
+  await enter(third, 'Eve', ui('entry.join'))
   await expect(third.getByRole('alert')).toContainText('Кімната заповнена')
 })
 
 test('an unknown room is reported as not found', async ({ page }) => {
   await page.goto('/room/aaaaaaaaaaaa')
-  await enter(page, 'John', 'Join room')
+  await enter(page, 'John', ui('entry.join'))
   await expect(page.getByRole('alert')).toContainText('404')
 })
 
@@ -48,8 +49,8 @@ test('the API rejects a foreign or missing origin and an oversized body', async 
 test('nothing can be submitted before the page is interactive', async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage()
   await page.goto('/')
-  await expect(page.getByRole('button', { name: 'Create room & get link' })).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Join' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: ui('home.create') })).toBeDisabled()
+  await expect(page.getByRole('button', { name: ui('home.join') })).toBeDisabled()
 })
 
 for (const width of [375, 1440]) {

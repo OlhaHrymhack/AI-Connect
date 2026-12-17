@@ -2,10 +2,11 @@ import { once } from 'node:events'
 import { createServer } from 'node:http'
 import { expect, test, type Page } from '@playwright/test'
 import type { RoomAccess } from '../../shared/contracts/rest'
+import { ui, uiIn } from './ui'
 
-async function say(page: Page, text: string) {
-  await page.getByRole('textbox', { name: 'Повідомлення' }).fill(text)
-  await page.getByRole('button', { name: 'Send', exact: true }).click()
+async function say(page: Page, text: string, locale: 'uk' | 'en' = 'uk') {
+  await page.getByRole('textbox', { name: uiIn(locale, 'chat.input') }).fill(text)
+  await page.getByRole('button', { name: uiIn(locale, 'chat.send'), exact: true }).click()
 }
 
 test('translation follows recipient language, manual retry is authenticated and the original survives', async ({ page, browser, request, baseURL }) => {
@@ -30,18 +31,19 @@ test('translation follows recipient language, manual retry is authenticated and 
   const guest = await browser.newPage()
   try {
     await page.goto('/')
-    await page.getByLabel('Your Display Name').fill('Olena')
+    await page.getByLabel(ui('entry.name')).fill('Olena')
     await page.getByRole('checkbox').check()
-    await page.getByRole('button', { name: 'Create room & get link' }).click()
+    await page.getByRole('button', { name: ui('home.create') }).click()
     await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'waiting')
     await say(page, 'Привіт')
     await expect(page.getByTestId('message')).toContainText('Співрозмовник не в мережі')
     expect(calls).toBe(0)
     await guest.goto(page.url())
-    await guest.getByLabel('Your Display Name').fill('John')
+    await guest.getByLabel(ui('entry.name')).fill('John')
     await guest.getByRole('button', { name: /English/ }).click()
     await guest.getByRole('checkbox').check()
-    await guest.getByRole('button', { name: 'Join room' }).click()
+    // Choosing English above also switched this participant's interface to English.
+    await guest.getByRole('button', { name: uiIn('en', 'entry.join') }).click()
     await expect(guest.getByTestId('message')).toContainText('Привіт')
     const retry = page.waitForRequest(r => r.url().endsWith('/api/ai/translate'))
     await page.getByRole('button', { name: 'Перекласти', exact: true }).click()
@@ -61,10 +63,10 @@ test('translation follows recipient language, manual retry is authenticated and 
     release()
     await expect(guest.getByText('Hello', { exact: true })).toBeVisible()
     await expect(guest.getByTestId('message')).toHaveCount(1)
-    await guest.getByRole('button', { name: 'Показати оригінал' }).click()
+    await guest.getByRole('button', { name: uiIn('en', 'message.showOriginal') }).click()
     await expect(guest.getByTestId('message')).toContainText('Привіт')
     expect((await request.post(endpoint, { data, headers })).status()).toBe(409)
-    await say(guest, 'Good evening')
+    await say(guest, 'Good evening', 'en')
     await expect(page.getByTestId('message').last()).toContainText('Good evening')
     await page.getByRole('button', { name: 'Повторити переклад' }).click()
     await expect(page.getByText('Добрий вечір', { exact: true })).toBeVisible()
@@ -85,8 +87,8 @@ test('two active rooms keep chat and restored histories separate', async ({ brow
   const enter = async (name: string) => {
     const page = await browser.newPage()
     await page.goto('/')
-    await page.getByLabel('Your Display Name').fill(name)
-    await page.getByRole('button', { name: 'Create room & get link' }).click()
+    await page.getByLabel(ui('entry.name')).fill(name)
+    await page.getByRole('button', { name: ui('home.create') }).click()
     await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'waiting')
     return page
   }

@@ -7,7 +7,7 @@ export async function smoke(url) {
   const errors = []
   try {
     async function enter(host, link) {
-      const page = await browser.newPage({ permissions: [] })
+      const page = await browser.newPage({ permissions: [], locale: 'en-US' })
       page.setDefaultTimeout(6000)
       page.setDefaultNavigationTimeout(15000)
       page.on('pageerror', () => errors.push('page'))
@@ -21,7 +21,7 @@ export async function smoke(url) {
     }
     const host = await enter(true, url)
     const guest = await enter(false, host.url())
-    await host.getByRole('textbox', { name: 'Повідомлення' }).fill('smoke')
+    await host.getByRole('textbox', { name: 'Message' }).fill('smoke')
     await host.getByRole('button', { name: 'Send', exact: true }).click()
     await expect(guest.getByTestId('message')).toContainText('smoke')
     if (errors.length) throw new Error('Browser errors')

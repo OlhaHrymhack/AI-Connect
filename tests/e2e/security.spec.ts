@@ -3,6 +3,7 @@ import { once } from 'node:events'
 import { createServer } from 'node:http'
 import { expect, test } from '@playwright/test'
 import { testAiEnv } from '../env'
+import { ui } from './ui'
 
 const required = {
   'referrer-policy': 'no-referrer',
@@ -66,7 +67,7 @@ test('production logs omit private fields across room creation, WS chat and fail
     await page.getByRole('button', { name: 'Тема', exact: true }).click()
     await expect(page.getByRole('alert')).toContainText('Не вдалося')
     await page.getByRole('textbox', { name: 'Повідомлення' }).fill(message)
-    await page.getByRole('button', { name: 'Send', exact: true }).click()
+    await page.getByRole('button', { name: ui('chat.send'), exact: true }).click()
     await expect(page.getByTestId('message').last()).toContainText('Помилка перекладу')
     expect(calls).toBe(2)
   }
