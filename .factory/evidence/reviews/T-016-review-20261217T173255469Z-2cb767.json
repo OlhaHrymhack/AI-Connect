@@ -1,0 +1,36 @@
+{
+  "runId": "20261217T173255469Z-2cb767",
+  "id": "T-016",
+  "gate": "review",
+  "timestamp": "2026-12-17T17:32:55.469Z",
+  "sourceHash": "17f986519b98bc40",
+  "configHash": "4d941f88662b099f",
+  "revision": "cbed8aa4b908a0dee765e748d37d7bc7541800b0",
+  "result": "PASS",
+  "taskHash": "a5eb71dff97f2b3f",
+  "report": {
+    "taskId": "T-016",
+    "sourceHash": "17f986519b98bc40",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "LOW",
+        "file": "docs/project.md:40",
+        "explanation": "Still lists NUXT_AI_GLOBAL_PER_HOUR (30) and NUXT_AI_GLOBAL_PER_DAY (100); the defaults are now 120 and 600.",
+        "fix": "Update the numbers to 120 and 600 in docs/project.md."
+      },
+      {
+        "severity": "LOW",
+        "file": "src/features/voice/controller.ts:86",
+        "explanation": "While a phrase waits for the 3 s minimum gap, the buffer keeps growing and is silently cut to 1000 chars on send, so the tail of a long utterance can be lost.",
+        "fix": "Optional: flush at the limit, or document the cut as accepted."
+      },
+      {
+        "severity": "LOW",
+        "file": "src/features/voice/useVoice.ts:586",
+        "explanation": "Recognition stops on pagehide, unmount, mic-off and consent revoke, but not when the tab is hidden. Within the acceptance criteria.",
+        "fix": "Optional: also stop on visibilitychange to hidden, or mention it in the handoff."
+      }
+    ]
+  }
+}

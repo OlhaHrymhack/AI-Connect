@@ -258,13 +258,99 @@
       "commit": "22f044225a28a047f2f7591e72c56954a32575d9"
     },
     "T-016": {
+      "status": "BLOCKED",
+      "attempts": 1,
+      "evidence": [
+        ".factory/evidence/tasks/T-016-verify-20261217T173209429Z-375d6a.json",
+        ".factory/evidence/reviews/T-016-review-20261217T173255469Z-2cb767.json",
+        ".factory/evidence/qa/T-016-qa-20261217T173430904Z-f64f07.json",
+        ".factory/evidence/tasks/T-016-verify-20261217T173751258Z-a07d2d.json",
+        ".factory/evidence/reviews/T-016-review-20261217T173811267Z-58c846.json",
+        ".factory/evidence/tasks/T-016-verify-20261217T174442626Z-e71fd5.json"
+      ],
+      "updatedAt": "2026-12-17T17:50:39.331Z",
+      "taskHash": "a5eb71dff97f2b3f",
+      "minRisk": "STRONG",
+      "baseRevision": "cbed8aa4b908a0dee765e748d37d7bc7541800b0",
+      "nextAction": "replan",
+      "blocker": "Ліміт запусків QA (4) вичерпано; докази QA/рев'ю для актуального хешу 1c3101beb1346254 не записані через зміну коду стороннім автором посеред QA (controller.ts, messages.ts, voice.test.ts) і помилку формату звіту; потрібне рішення власниці",
+      "blockedHash": "a5eb71dff97f2b3f"
+    },
+    "T-017": {
       "status": "READY",
       "attempts": 0,
       "evidence": [],
-      "updatedAt": "2026-12-17T17:15:16.615Z"
+      "updatedAt": "2026-12-17T17:18:58.891Z"
+    },
+    "T-018": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-019": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-020": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-021": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-022": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-023": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-024": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-025": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-026": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-027": {
+      "status": "READY",
+      "attempts": 0,
+      "evidence": [],
+      "updatedAt": "2026-12-17T17:20:11.856Z"
+    },
+    "T-028": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    },
+    "T-029": {
+      "status": "READY",
+      "attempts": 0,
+      "evidence": [],
+      "updatedAt": "2026-12-17T17:20:11.857Z"
+    },
+    "T-030": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
     }
   },
-  "updatedAt": "2026-12-17T17:15:16.615Z",
-  "lastResult": "T-014: DONE",
+  "updatedAt": "2026-12-17T17:50:39.332Z",
+  "lastResult": "T-016: verify PASS (typecheck=PASS lint=PASS test=PASS build=PASS security=PASS)",
   "lastHandoff": "handoffs/T-014"
 }
