@@ -41,11 +41,11 @@ export default defineConfig({
         launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
       },
     },
-    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: ['chat.spec.ts', 'call.spec.ts', 'translation.spec.ts', 'copilot.spec.ts', 'i18n.spec.ts', 'voice.spec.ts', 'ops-on.spec.ts'] },
+    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: ['chat.spec.ts', 'call.spec.ts', 'translation.spec.ts', 'copilot.spec.ts', 'i18n.spec.ts', 'voice.spec.ts', 'ops-on.spec.ts', 'ops-ui.spec.ts'] },
     { name: 'copilot', use: { ...devices['Desktop Chrome'], baseURL: COPILOT }, testMatch: 'copilot.spec.ts' },
     { name: 'translation', use: { ...devices['Desktop Chrome'], baseURL: TRANSLATION }, testMatch: 'translation.spec.ts' },
     { name: 'chat', use: { ...devices['Desktop Chrome'], baseURL: CHAT }, testMatch: 'chat.spec.ts' },
-    { name: 'ops', use: { ...devices['Desktop Chrome'], baseURL: OPS }, testMatch: 'ops-on.spec.ts' },
+    { name: 'ops', use: { ...devices['Desktop Chrome'], baseURL: OPS }, testMatch: /ops-(on|ui)\.spec\.ts/ },
     { name: 'i18n', use: { ...devices['Desktop Chrome'], baseURL: I18N }, testMatch: 'i18n.spec.ts' },
     {
       name: 'voice',

@@ -52,6 +52,8 @@ describe('telemetry ring buffer', () => {
     expect(a.traceId).toMatch(/^[0-9a-f]{32}$/)
     expect(b.traceId).not.toBe(a.traceId)
     expect(lines).toHaveLength(2)
+    // Exactly these fields: the e2e log test and the Grafana collector rely on them (no text, no full ids).
+    expect(Object.keys(JSON.parse(lines[0]!)).sort()).toEqual(['event', 'inputTokens', 'latencyMs', 'level', 'op', 'outcome', 'outputTokens', 'roomHash', 'traceId', 'ts'])
     expect(JSON.parse(lines[0]!)).toMatchObject({
       event: 'ai.request', traceId: a.traceId, op: 'translate', outcome: 'ok', latencyMs: 5, inputTokens: 3, outputTokens: 4,
     })

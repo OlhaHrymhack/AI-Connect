@@ -78,10 +78,21 @@ test('production logs omit private fields across room creation, WS chat and fail
     fake.close()
     await exited
   }
-  const rows = logs.split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line))
+  const lines = logs.split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line))
+  // Every JSON line is either a request log or an AI request log (T-027, ADR-018), nothing else.
+  const rows = lines.filter(line => line.event === undefined)
+  const aiRows = lines.filter(line => line.event === 'ai.request')
+  expect(rows.length + aiRows.length).toBe(lines.length)
   for (const status of [201, 403])
     expect(rows).toContainEqual({ method: 'POST', status, durationMs: expect.any(Number), requestId: expect.stringMatching(/^[a-f0-9-]{36}$/) })
   expect(new Set(rows.map(row => row.requestId)).size).toBe(rows.length)
+  // The failed upstream calls were logged, with exactly the allowed fields: no text, no names, no ids of rooms.
+  expect(aiRows.length).toBeGreaterThan(0)
+  for (const row of aiRows) {
+    expect(Object.keys(row).sort()).toEqual(['event', 'inputTokens', 'latencyMs', 'level', 'op', 'outcome', 'outputTokens', 'roomHash', 'traceId', 'ts'].concat('reason' in row ? ['reason'] : []).sort())
+    expect(row).toMatchObject({ level: 'info', traceId: expect.stringMatching(/^[0-9a-f]{32}$/), roomHash: expect.stringMatching(/^[0-9a-f]{12}$/), outcome: expect.stringMatching(/^(ok|error|cancelled|rejected)$/) })
+  }
+  expect(new Set(aiRows.map(row => row.traceId)).size).toBe(aiRows.length)
   for (const value of [name, message, token, env.NUXT_OPENAI_API_KEY, 'authorization', 'bearer ', 'PrivateUpstreamZZ'])
     expect(logs.toLowerCase()).not.toContain(value.toLowerCase())
 })
