@@ -20,7 +20,17 @@ export default defineNuxtConfig({
     aiGlobalPerDay: 100,
   },
   $development: { runtimeConfig: { allowedOrigin: 'http://localhost:3000' } },
-  nitro: { experimental: { websocket: true } },
+  nitro: { experimental: { websocket: true }, errorHandler: '~~/server/error.ts' },
+  routeRules: {
+    '/**': {
+      headers: {
+        'Referrer-Policy': 'no-referrer',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "frame-ancestors 'none'",
+        'Permissions-Policy': 'camera=(self), microphone=(self)',
+      },
+    },
+  },
   typescript: { strict: true },
   vite: { plugins: [tailwindcss()], envDir: false },
 })

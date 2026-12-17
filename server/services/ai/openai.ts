@@ -28,6 +28,7 @@ export function createAi(config: Config, record?: (id: string, m: Measurement, r
     || /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?\//.test(baseURL)
   const client = allowed && config.openaiApiKey ? new OpenAI({
     apiKey: config.openaiApiKey,
+    logLevel: 'off',
     baseURL,
     maxRetries: 0,
     timeout: 20000,
