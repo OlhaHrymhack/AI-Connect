@@ -232,6 +232,8 @@ export function createRealtime({ store, iceServers, translate }: { store: RoomSt
 
     closed: drop,
 
+    sockets: () => sessions.size,
+
     sweep() {
       for (const session of [...sessions.values()]) {
         if (!session.member) continue

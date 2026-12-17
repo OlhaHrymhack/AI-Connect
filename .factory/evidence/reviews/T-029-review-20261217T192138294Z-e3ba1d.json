@@ -1,0 +1,42 @@
+{
+  "runId": "20261217T192138294Z-e3ba1d",
+  "id": "T-029",
+  "gate": "review",
+  "timestamp": "2026-12-17T19:21:38.294Z",
+  "sourceHash": "deb885a37be6f2ac",
+  "configHash": "e159317eec9db477",
+  "revision": "d0b55dbe052d92e51a00f30f2b8391223ff3864b",
+  "result": "PASS",
+  "taskHash": "09ebb9c4c8cab530",
+  "report": {
+    "taskId": "T-029",
+    "sourceHash": "deb885a37be6f2ac",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "file": "scripts/memory-report.mjs:212",
+        "explanation": "realpathSync (JS) does not canonicalise case, so on a case-insensitive filesystem (macOS default) --out <repo>/DOCS is not recognised as inside docs and index.html can be written into docs. Requires an explicit owner-supplied --out.",
+        "fix": "Use realpathSync.native in realish, or compare case-folded paths on case-insensitive filesystems; add a test with an upper-cased docs path."
+      },
+      {
+        "severity": "LOW",
+        "file": "scripts/memory-report.mjs:225",
+        "explanation": "The existsSync+lstat symlink check on outDir is redundant with realish and the guarded comparison.",
+        "fix": "Keep as a safety net or remove."
+      },
+      {
+        "severity": "LOW",
+        "file": "scripts/memory-report.mjs:230",
+        "explanation": "TOCTOU between lstat check and writeFileSync; acceptable for a local CLI.",
+        "fix": "Optionally write with openSync(file,'wx') after unlinking a previous regular file."
+      },
+      {
+        "severity": "LOW",
+        "file": "scripts/memory-report.mjs:58",
+        "explanation": "~~~ fences and indented code blocks are not treated as code in linksOf (known, left as is).",
+        "fix": "Optional: strip ~~~ blocks and indented blocks."
+      }
+    ]
+  }
+}

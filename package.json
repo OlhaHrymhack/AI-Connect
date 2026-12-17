@@ -16,6 +16,7 @@
     "test": "vitest run",
     "eval": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.eval.config.ts",
     "security": "pnpm audit --prod --audit-level=high && node scripts/check-secrets.mjs",
+    "memory-report": "node scripts/memory-report.mjs",
     "e2e": "pnpm run build && nuxt build tests/fixtures/spike --dotenv ../../../.env.example && playwright test",
     "postinstall": "nuxt prepare --dotenv .env.example"
   },
@@ -40,6 +41,7 @@
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
     "vitest": "5.1.2",
-    "vue-tsc": "3.4.1"
+    "vue-tsc": "3.4.1",
+    "yaml": "2.9.1"
   }
 }

@@ -2,11 +2,11 @@
 
 _Generated from `.factory/state.json`. Do not edit._
 
-- Approved: 2026-12-16T16:26:36.993Z
+- Approved: 2026-12-17T19:03:00.927Z
 - Active task: none
-- Done: 15/30
-- Ready: T-017, T-027, T-029
-- Last result: T-016: verify PASS (typecheck=PASS lint=PASS test=PASS build=PASS security=PASS)
-- Blockers: T-016: Ліміт запусків QA (4) вичерпано; докази QA/рев'ю для актуального хешу 1c3101beb1346254 не записані через зміну коду стороннім автором посеред QA (controller.ts, messages.ts, voice.test.ts) і помилку формату звіту; потрібне рішення власниці
+- Done: 18/31
+- Ready: T-017, T-031
+- Last result: T-028: review PASS
+- Blockers: T-016: QA потребує браузера (Chromium не запускається в sandbox). Рішення власниці 2026-12-17: T-016 прийнята нею, e2e 43/43 виконано поза sandbox; QA PASS для поточного хешу відсутній; T-028: QA потребує браузера (Chromium не запускається в sandbox). Рішення власниці 2026-12-17: T-028 прийнята нею за e2e 53/53 поза sandbox; QA PASS для поточного хешу відсутній
 - Next action: factory.mjs next
-- Last handoff: [[handoffs/T-014]]
+- Last handoff: [[handoffs/T-030]]

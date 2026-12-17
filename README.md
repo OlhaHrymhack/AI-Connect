@@ -48,6 +48,7 @@ pnpm dev                 # http://localhost:3000
 | `NUXT_OPENAI_BASE_URL` | лише `https://api.openai.com/v1` або localhost (для тестів) |
 | `NUXT_ALLOWED_ORIGIN` | точний origin застосунку. Для POST і WS upgrade обов'язковий |
 | `NUXT_AI_GLOBAL_PER_HOUR`, `NUXT_AI_GLOBAL_PER_DAY` | глобальний бюджет AI-викликів (120 і 600) |
+| `NUXT_OPS_ENABLED`, `NUXT_OPS_TOKEN` | спостереження за сервером (ADR-018), сторінка `/ops` у застосунку: вимкнено, доки `NUXT_OPS_ENABLED=true` і токен не коротший за 16 символів; токен передається лише заголовком `x-ops-token` або `Authorization: Bearer`, не в URL |
 | `NUXT_PRICE_INPUT_PER_MTOK`, `NUXT_PRICE_OUTPUT_PER_MTOK` | ціни для лічильника витрат у метриках |
 | `NUXT_TURN_KEY_ID`, `NUXT_TURN_API_TOKEN` | Cloudflare TURN, для відео між різними мережами |
 | `RENDER_VERIFIED_CLIENT_IP` | `true` лише за Cloudflare/Render: довіряти `CF-Connecting-IP` для лімітів |
@@ -102,6 +103,27 @@ NOT_RUN (не подаємо як успішне):
 Повідомлено власницею після ручної перевірки на проді (автоматичних доказів немає): відеодзвінок між різними мережами, `?relay=1` (TURN), Copilot, переклад, smoke і healthcheck. Зелений CI підтверджено за публічним GitHub API (2026-12-17): `ci` для `d360a9f` на `main` і для `109c99b` на PR, обидва success.
 
 Відомі обмеження: ліміти IPv6 рахуються за окремою адресою, а не за підмережею /64; спільна адреса (NAT) ділить ліміт створення кімнат; захист від мережевого DDoS лишається за Cloudflare і хостингом.
+
+## Локальна спостережуваність через Grafana (T-030, за бажанням)
+Не обов'язково й не для прод: на Render цей профіль не потрібен, у CI і factory-команди він не входить, Dockerfile застосунку не змінюється. Образи зафіксовані (`grafana/otel-lgtm:0.43.0`, `otel/opentelemetry-collector-contrib:0.167.0`), без профілю `observability` `docker compose` нічого не запускає.
+
+```bash
+# 1. Застосунок пише JSON-логи у файл (потрібне ввімкнення ops не вимагається; логи AI-запитів є завжди)
+mkdir -p .data/logs
+pnpm run build && node .output/server/index.mjs 2>&1 | tee -a .data/logs/app.jsonl
+# 2. В іншому терміналі: Grafana й колектор
+docker compose -f docker-compose.observability.yml --profile observability up
+# 3. Зупинка (дані не зберігаються)
+docker compose -f docker-compose.observability.yml --profile observability down
+```
+Відкрийте Grafana на `http://127.0.0.1:3001` (стандартний вхід образу, порт лише на локальній адресі). У Explore виберіть джерело Loki: рядки `ai.request` із `traceId`, `op`, `outcome`, `latencyMs` і токенами, без тексту повідомлень. Порти OTLP назовні не публікуються. Фактичний запуск Docker автоматично не перевірено (NOT_RUN): тести лише статично перевіряють файли; конфігурацію колектора варто підтвердити вручну, перегляньте `docker compose ... logs collector` на помилки парсингу.
+
+## Звіт довготривалої пам'яті (T-029)
+```bash
+pnpm run memory-report            # docs/ і skills -> out/memory-report/index.html
+node scripts/memory-report.mjs --out out/report --now 2026-12-17   # свій каталог і фіксований момент для віку
+```
+Один статичний HTML без скриптів і зовнішніх ресурсів: граф `[[посилань]]` за типами CoALA (знання, епізоди = handoffs, процедури = skills, робоча пам'ять = `now`), таблиця рядків, оцінки токенів (байти ÷ 4), віку, вхідних і вихідних посилань, а також биті посилання, сироти (файли знань без вхідних посилань) і файли понад бюджет. Скрипт лише читає, не змінює `docs/`, не пише в `.factory` і відмовляється писати в каталоги з джерелами. Показує імена й числа, вміст документів у звіт не потрапляє. Каталог `out/` у `.gitignore`.
 
 ## Деплой
 

@@ -1,6 +1,8 @@
 import OpenAI from 'openai'
 import { price, type Measurement } from './metrics'
 import { createAiBudget } from './budget'
+import { createBreaker } from '../ops/breaker'
+import type { AiOp, Telemetry } from '../ops/telemetry'
 
 interface Config {
   priceInputPerMtok?: string | number
@@ -18,7 +20,11 @@ function rate(value: string | number | undefined) {
   return Number.isFinite(n) && n >= 0 ? n : undefined
 }
 
-export function createAi(config: Config, record?: (id: string, m: Measurement, rates: { input?: number, output?: number }) => void) {
+interface Extras { telemetry?: Telemetry, breaker?: ReturnType<typeof createBreaker> }
+
+export function createAi(config: Config, record?: (id: string, m: Measurement, rates: { input?: number, output?: number }) => void, extras: Extras = {}) {
+  const breaker = extras.breaker ?? createBreaker()
+  const { telemetry } = extras
   const rates = { input: rate(config.priceInputPerMtok), output: rate(config.priceOutputPerMtok) }
   const budget = createAiBudget(Number(config.aiGlobalPerHour), Number(config.aiGlobalPerDay))
   const model = config.openaiModel || 'gpt-5.4-nano'
@@ -36,7 +42,22 @@ export function createAi(config: Config, record?: (id: string, m: Measurement, r
   }) : null
 
   return {
-    measure: (id: string, m: Measurement) => record?.(id, m, rates),
+    breaker,
+    /** Every finished model call: moves the breaker, feeds telemetry and the room metrics. */
+    measure: (id: string, m: Measurement) => {
+      if (m.cancelled) breaker.cancel()
+      else if (m.failed && !m.reachable) breaker.failure()
+      else breaker.success()
+      telemetry?.record({
+        op: m.op ?? 'translate', roomId: id, latencyMs: m.latencyMs, usage: m.usage,
+        outcome: m.cancelled ? 'cancelled' : m.failed ? 'error' : 'ok',
+      })
+      record?.(id, m, rates)
+    },
+    /** A request that never reached the model (breaker open or a limit hit). */
+    reject: (id: string, op: AiOp, reason: 'breaker' | 'rate_limited') => {
+      telemetry?.record({ op, roomId: id, outcome: 'rejected', latencyMs: 0, reason })
+    },
     cost: (usage?: Measurement['usage']) => price(usage, rates),
     model,
     client,

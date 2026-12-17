@@ -26,3 +26,6 @@ docs/prompts/user/
 docs/prompts/agents/
 .factory/prompts/
 .pnpm-store/
+
+# Generated reports (scripts/memory-report.mjs)
+out/

@@ -4,7 +4,7 @@
   "model": "sonnet",
   "retryLimit": 2,
   "commandTimeoutMs": 300000,
-  "maxAgentRunsPerTask": 4,
+  "maxAgentRunsPerTask": 6,
   "riskPolicies": {
     "FAST": { "checks": ["lint"], "review": false, "qa": false },
     "BALANCED": { "checks": ["typecheck", "lint", "test"], "review": true, "qa": false },

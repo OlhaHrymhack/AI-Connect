@@ -1,0 +1,43 @@
+{
+  "runId": "20261217T191939147Z-ab71a5",
+  "id": "T-029",
+  "gate": "verify",
+  "timestamp": "2026-12-17T19:19:39.147Z",
+  "sourceHash": "7263960ff63cea49",
+  "configHash": "e159317eec9db477",
+  "revision": "d0b55dbe052d92e51a00f30f2b8391223ff3864b",
+  "result": "PASS",
+  "taskHash": "09ebb9c4c8cab530",
+  "risk": "BALANCED",
+  "checks": [
+    {
+      "name": "typecheck",
+      "command": "pnpm run typecheck",
+      "exitCode": 0,
+      "durationMs": 5390,
+      "result": "PASS",
+      "timedOut": false,
+      "log": ".factory/tmp/T-029-typecheck.log"
+    },
+    {
+      "name": "lint",
+      "command": "pnpm run lint",
+      "exitCode": 0,
+      "durationMs": 2495,
+      "result": "PASS",
+      "timedOut": false,
+      "log": ".factory/tmp/T-029-lint.log"
+    },
+    {
+      "name": "test",
+      "command": "pnpm run test",
+      "exitCode": 0,
+      "durationMs": 1826,
+      "result": "PASS",
+      "timedOut": false,
+      "log": ".factory/tmp/T-029-test.log"
+    }
+  ],
+  "violations": [],
+  "deletedTests": []
+}

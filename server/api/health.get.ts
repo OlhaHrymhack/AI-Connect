@@ -1,1 +1,1 @@
-export default defineEventHandler(() => healthPayload(process.env))
+export default defineEventHandler(() => healthPayload(process.env, runtimeStats()))

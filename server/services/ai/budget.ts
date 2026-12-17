@@ -8,6 +8,13 @@ export function createAiBudget(hourly: number, daily: number, now = Date.now) {
     while (list.length && list[0]! <= cutoff) list.shift()
   }
   return {
+    /** Current use of the process-wide windows, for the health check. */
+    usage() {
+      const at = now()
+      prune(hours, at - 3600000)
+      prune(days, at - 86400000)
+      return { hourUsed: hours.length, hourLimit: hourly, dayUsed: days.length, dayLimit: daily }
+    },
     take(roomId: string, participantId: string) {
       const at = now()
       for (const [id, list] of participants) {

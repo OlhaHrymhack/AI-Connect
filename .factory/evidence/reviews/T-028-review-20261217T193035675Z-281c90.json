@@ -1,0 +1,36 @@
+{
+  "runId": "20261217T193035675Z-281c90",
+  "id": "T-028",
+  "gate": "review",
+  "timestamp": "2026-12-17T19:30:35.675Z",
+  "sourceHash": "b4620ab5978fa301",
+  "configHash": "e159317eec9db477",
+  "revision": "75a2fbb96a384170befe7e31e105e3027d708741",
+  "result": "PASS",
+  "taskHash": "4c7def1245bc803a",
+  "report": {
+    "taskId": "T-028",
+    "sourceHash": "b4620ab5978fa301",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "LOW",
+        "file": "app/pages/ops.vue:57",
+        "explanation": "autocomplete=off часто ігнорується менеджерами паролів для type=password; можливе пропонування зберегти токен.",
+        "fix": "autocomplete=\"new-password\" плюс data-1p-ignore/data-lpignore."
+      },
+      {
+        "severity": "LOW",
+        "file": "src/features/ops/controller.ts:28",
+        "explanation": "Парсер SSE не нормалізує CRLF і не приймає 'data:' без пробілу; проксі, що переписує розділювачі, дасть хибний error.",
+        "fix": "Нормалізувати \\r\\n у \\n у буфері й дозволити необов'язковий пробіл після 'data:'."
+      },
+      {
+        "severity": "LOW",
+        "file": "shared/contracts/ops.ts:15",
+        "explanation": "hourLimit/dayLimit при нечисловому env стануть NaN, що в JSON дає null, і схема відхилить увесь знімок.",
+        "fix": "Не потрібне зараз; за бажання нормалізувати ліміти на сервері або допустити nullable."
+      }
+    ]
+  }
+}

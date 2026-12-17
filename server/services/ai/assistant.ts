@@ -29,6 +29,7 @@ export async function streamSuggestion(
   let text = ''
   let usage
   let failed = true
+  let reachable = false
   emit('start', { requestId: randomUUID() })
   try {
     const stream = await ai.client!.responses.create({
@@ -46,6 +47,8 @@ export async function streamSuggestion(
       }
       if (event.type === 'response.completed' || event.type === 'response.incomplete' || event.type === 'response.failed')
         usage = tokens(event.response?.usage)
+      // The provider answered, even if the draft was cut off or empty.
+      if (event.type === 'response.completed' || event.type === 'response.incomplete') reachable = true
       if (event.type === 'response.completed' && text.trim()) {
         failed = false
         emit('done', {
@@ -61,7 +64,7 @@ export async function streamSuggestion(
   }
   finally {
     ai.measure(room.id, {
-      failed, usage, ttftMs, latencyMs: Math.round(performance.now() - start),
+      op: 'assistant', failed, reachable, usage, ttftMs, latencyMs: Math.round(performance.now() - start),
       cancelled: disconnected.aborted || room.lifetime.signal.aborted,
     })
   }

@@ -1,0 +1,25 @@
+{
+  "runId": "20261217T192346717Z-4208b6",
+  "id": "T-030",
+  "gate": "verify",
+  "timestamp": "2026-12-17T19:23:46.717Z",
+  "sourceHash": "d87d9e875886972d",
+  "configHash": "e159317eec9db477",
+  "revision": "7da55b015d502240be2c871cb59c5c6ada91f61c",
+  "result": "PASS",
+  "taskHash": "57ee7ff0f43db10c",
+  "risk": "FAST",
+  "checks": [
+    {
+      "name": "lint",
+      "command": "pnpm run lint",
+      "exitCode": 0,
+      "durationMs": 2872,
+      "result": "PASS",
+      "timedOut": false,
+      "log": ".factory/tmp/T-030-lint.log"
+    }
+  ],
+  "violations": [],
+  "deletedTests": []
+}

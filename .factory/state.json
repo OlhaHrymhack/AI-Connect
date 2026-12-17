@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "approvedAt": "2026-12-16T16:26:36.993Z",
+  "approvedAt": "2026-12-17T19:03:00.927Z",
   "activeTask": null,
   "tasks": {
     "T-001": {
@@ -259,22 +259,24 @@
     },
     "T-016": {
       "status": "BLOCKED",
-      "attempts": 1,
+      "attempts": 0,
       "evidence": [
         ".factory/evidence/tasks/T-016-verify-20261217T173209429Z-375d6a.json",
         ".factory/evidence/reviews/T-016-review-20261217T173255469Z-2cb767.json",
         ".factory/evidence/qa/T-016-qa-20261217T173430904Z-f64f07.json",
         ".factory/evidence/tasks/T-016-verify-20261217T173751258Z-a07d2d.json",
         ".factory/evidence/reviews/T-016-review-20261217T173811267Z-58c846.json",
-        ".factory/evidence/tasks/T-016-verify-20261217T174442626Z-e71fd5.json"
+        ".factory/evidence/tasks/T-016-verify-20261217T174442626Z-e71fd5.json",
+        ".factory/evidence/tasks/T-016-verify-20261217T190333282Z-dd8592.json",
+        ".factory/evidence/reviews/T-016-review-20261217T190436236Z-e768fe.json"
       ],
-      "updatedAt": "2026-12-17T17:50:39.331Z",
-      "taskHash": "a5eb71dff97f2b3f",
+      "updatedAt": "2026-12-17T19:05:06.315Z",
+      "taskHash": "e69268ce32d5d636",
       "minRisk": "STRONG",
       "baseRevision": "cbed8aa4b908a0dee765e748d37d7bc7541800b0",
       "nextAction": "replan",
-      "blocker": "Ліміт запусків QA (4) вичерпано; докази QA/рев'ю для актуального хешу 1c3101beb1346254 не записані через зміну коду стороннім автором посеред QA (controller.ts, messages.ts, voice.test.ts) і помилку формату звіту; потрібне рішення власниці",
-      "blockedHash": "a5eb71dff97f2b3f"
+      "blocker": "QA потребує браузера (Chromium не запускається в sandbox). Рішення власниці 2026-12-17: T-016 прийнята нею, e2e 43/43 виконано поза sandbox; QA PASS для поточного хешу відсутній",
+      "blockedHash": "e69268ce32d5d636"
     },
     "T-017": {
       "status": "READY",
@@ -328,29 +330,73 @@
       "evidence": []
     },
     "T-027": {
-      "status": "READY",
+      "status": "DONE",
       "attempts": 0,
-      "evidence": [],
-      "updatedAt": "2026-12-17T17:20:11.856Z"
+      "evidence": [
+        ".factory/evidence/tasks/T-027-verify-20261217T191119315Z-0f9495.json",
+        ".factory/evidence/tasks/T-027-verify-20261217T191337849Z-5c8985.json",
+        ".factory/evidence/reviews/T-027-review-20261217T191405601Z-452e38.json"
+      ],
+      "updatedAt": "2026-12-17T19:16:35.172Z",
+      "taskHash": "20ee476e2c8b8b96",
+      "minRisk": "STRONG",
+      "baseRevision": "a86c310abab7218739415cbc186ae2235d45b7e2",
+      "nextAction": null,
+      "commit": "8f56a9699afbb86bb87b0a845fb49b07bc84ec50"
     },
     "T-028": {
-      "status": "BACKLOG",
+      "status": "BLOCKED",
       "attempts": 0,
-      "evidence": []
+      "evidence": [
+        ".factory/evidence/tasks/T-028-verify-20261217T192921329Z-0ee60e.json",
+        ".factory/evidence/reviews/T-028-review-20261217T193035675Z-281c90.json",
+        ".factory/evidence/tasks/T-028-verify-20261217T193147469Z-b90ec8.json",
+        ".factory/evidence/reviews/T-028-review-20261217T193213419Z-0c70ed.json"
+      ],
+      "updatedAt": "2026-12-17T19:34:01.657Z",
+      "taskHash": "4c7def1245bc803a",
+      "minRisk": "BALANCED",
+      "baseRevision": "75a2fbb96a384170befe7e31e105e3027d708741",
+      "nextAction": "replan",
+      "blocker": "QA потребує браузера (Chromium не запускається в sandbox). Рішення власниці 2026-12-17: T-028 прийнята нею за e2e 53/53 поза sandbox; QA PASS для поточного хешу відсутній",
+      "blockedHash": "4c7def1245bc803a"
     },
     "T-029": {
+      "status": "DONE",
+      "attempts": 0,
+      "evidence": [
+        ".factory/evidence/tasks/T-029-verify-20261217T191939147Z-ab71a5.json",
+        ".factory/evidence/tasks/T-029-verify-20261217T192058985Z-20612b.json",
+        ".factory/evidence/reviews/T-029-review-20261217T192138294Z-e3ba1d.json"
+      ],
+      "updatedAt": "2026-12-17T19:21:55.548Z",
+      "taskHash": "09ebb9c4c8cab530",
+      "minRisk": "BALANCED",
+      "baseRevision": "d0b55dbe052d92e51a00f30f2b8391223ff3864b",
+      "nextAction": null,
+      "commit": "702a3f9781d02f6badc88eea0b2c518230809134"
+    },
+    "T-030": {
+      "status": "DONE",
+      "attempts": 0,
+      "evidence": [
+        ".factory/evidence/tasks/T-030-verify-20261217T192346717Z-4208b6.json"
+      ],
+      "updatedAt": "2026-12-17T19:24:01.784Z",
+      "taskHash": "57ee7ff0f43db10c",
+      "minRisk": "FAST",
+      "baseRevision": "7da55b015d502240be2c871cb59c5c6ada91f61c",
+      "nextAction": null,
+      "commit": "e95b1eb809457701eed39de4c110e64f44b8c2fe"
+    },
+    "T-031": {
       "status": "READY",
       "attempts": 0,
       "evidence": [],
-      "updatedAt": "2026-12-17T17:20:11.857Z"
-    },
-    "T-030": {
-      "status": "BACKLOG",
-      "attempts": 0,
-      "evidence": []
+      "updatedAt": "2026-12-17T18:55:00.925Z"
     }
   },
-  "updatedAt": "2026-12-17T17:50:39.332Z",
-  "lastResult": "T-016: verify PASS (typecheck=PASS lint=PASS test=PASS build=PASS security=PASS)",
-  "lastHandoff": "handoffs/T-014"
+  "updatedAt": "2026-12-17T19:34:01.657Z",
+  "lastResult": "T-028: review PASS",
+  "lastHandoff": "handoffs/T-030"
 }
