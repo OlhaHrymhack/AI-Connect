@@ -1,0 +1,26 @@
+# Optional local observability (ADR-018, T-030). Nothing here runs without the profile,
+# and none of it is needed on Render, in CI or in the factory.
+#
+#   docker compose -f docker-compose.observability.yml --profile observability up
+#
+# Grafana is published on 127.0.0.1:3001 only. The OTLP ports stay inside the compose network.
+name: ai-connect-observability
+
+services:
+  lgtm:
+    # Grafana, Loki, Tempo, Prometheus and an OpenTelemetry collector in one image. Data is not kept.
+    image: grafana/otel-lgtm:0.43.0
+    profiles: [observability]
+    ports:
+      - "127.0.0.1:3001:3000"
+
+  collector:
+    # Reads the JSON log lines of the application and forwards them to Grafana as OTLP logs.
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    profiles: [observability]
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./observability/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+      - ./.data/logs:/logs:ro
+    depends_on:
+      - lgtm

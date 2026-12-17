@@ -1,0 +1,30 @@
+# Minimal local collector (T-030): application log file -> Grafana (Loki) as OTLP logs.
+# The application writes one JSON line per AI request with ts, level, event, traceId (32 hex, a valid
+# OpenTelemetry trace id), op, roomHash, outcome, latencyMs and token counts (T-027). No message text.
+receivers:
+  filelog:
+    include: [/logs/*.jsonl]
+    start_at: end
+    operators:
+      # Lines that are not JSON, or have no ts (for example the request log), still go through.
+      - type: json_parser
+        on_error: send_quiet
+        timestamp:
+          parse_from: attributes.ts
+          layout_type: strptime
+          layout: "%Y-%m-%dT%H:%M:%S.%LZ"
+        severity:
+          parse_from: attributes.level
+        trace:
+          trace_id:
+            parse_from: attributes.traceId
+
+exporters:
+  otlphttp:
+    endpoint: http://lgtm:4318
+
+service:
+  pipelines:
+    logs:
+      receivers: [filelog]
+      exporters: [otlphttp]

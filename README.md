@@ -104,6 +104,20 @@ NOT_RUN (не подаємо як успішне):
 
 Відомі обмеження: ліміти IPv6 рахуються за окремою адресою, а не за підмережею /64; спільна адреса (NAT) ділить ліміт створення кімнат; захист від мережевого DDoS лишається за Cloudflare і хостингом.
 
+## Локальна спостережуваність через Grafana (T-030, за бажанням)
+Не обов'язково й не для прод: на Render цей профіль не потрібен, у CI і factory-команди він не входить, Dockerfile застосунку не змінюється. Образи зафіксовані (`grafana/otel-lgtm:0.43.0`, `otel/opentelemetry-collector-contrib:0.167.0`), без профілю `observability` `docker compose` нічого не запускає.
+
+```bash
+# 1. Застосунок пише JSON-логи у файл (потрібне ввімкнення ops не вимагається; логи AI-запитів є завжди)
+mkdir -p .data/logs
+pnpm run build && node .output/server/index.mjs 2>&1 | tee -a .data/logs/app.jsonl
+# 2. В іншому терміналі: Grafana й колектор
+docker compose -f docker-compose.observability.yml --profile observability up
+# 3. Зупинка (дані не зберігаються)
+docker compose -f docker-compose.observability.yml --profile observability down
+```
+Відкрийте Grafana на `http://127.0.0.1:3001` (стандартний вхід образу, порт лише на локальній адресі). У Explore виберіть джерело Loki: рядки `ai.request` із `traceId`, `op`, `outcome`, `latencyMs` і токенами, без тексту повідомлень. Порти OTLP назовні не публікуються. Фактичний запуск Docker автоматично не перевірено (NOT_RUN): тести лише статично перевіряють файли; конфігурацію колектора варто підтвердити вручну, перегляньте `docker compose ... logs collector` на помилки парсингу.
+
 ## Звіт довготривалої пам'яті (T-029)
 ```bash
 pnpm run memory-report            # docs/ і skills -> out/memory-report/index.html
