@@ -1,3 +1,4 @@
+import { tokens } from './metrics'
 import { randomUUID } from 'node:crypto'
 import type { Room, Participant } from '../rooms'
 import type { createAi } from './openai'
@@ -26,6 +27,8 @@ export async function streamSuggestion(
   const signal = ai.signal(AbortSignal.any([disconnected, room.lifetime.signal]))
   let ttftMs: number | null = null
   let text = ''
+  let usage
+  let failed = true
   emit('start', { requestId: randomUUID() })
   try {
     const stream = await ai.client!.responses.create({
@@ -41,11 +44,12 @@ export async function streamSuggestion(
         text += event.delta
         emit('delta', { text: event.delta })
       }
+      if (event.type === 'response.completed' || event.type === 'response.incomplete' || event.type === 'response.failed')
+        usage = tokens(event.response?.usage)
       if (event.type === 'response.completed' && text.trim()) {
-        const usage = event.response.usage
+        failed = false
         emit('done', {
-          ttftMs, latencyMs: Math.round(performance.now() - start), costUsd: null,
-          usage: usage ? { input: usage.input_tokens, output: usage.output_tokens } : null,
+          ttftMs, latencyMs: Math.round(performance.now() - start), costUsd: ai.cost(usage), usage: usage ?? null,
         })
         return
       }
@@ -54,6 +58,12 @@ export async function streamSuggestion(
   }
   catch {
     // Responses and errors may contain private text. Send only a stable code.
+  }
+  finally {
+    ai.measure(room.id, {
+      failed, usage, ttftMs, latencyMs: Math.round(performance.now() - start),
+      cancelled: disconnected.aborted || room.lifetime.signal.aborted,
+    })
   }
   if (!disconnected.aborted) {
     emit('error', signal.aborted

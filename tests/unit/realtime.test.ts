@@ -363,3 +363,16 @@ it('limits failed TURN requests and recovers on a later reconnect', async () => 
   r.enter(r.host)
   expect(api).toHaveBeenCalledTimes(2)
 })
+
+it('broadcasts metrics only to authenticated peers in the measured room', () => {
+  const { realtime, room } = setup()
+  const a = room()
+  const b = room()
+  const host = a.enter(a.host)
+  const guest = a.enter(a.guest)
+  const other = b.enter(b.host)
+  realtime.publishMetrics(a.host.room)
+  expect(host.of('room:metrics')).toHaveLength(1)
+  expect(guest.of('room:metrics')).toHaveLength(1)
+  expect(other.of('room:metrics')).toHaveLength(0)
+})

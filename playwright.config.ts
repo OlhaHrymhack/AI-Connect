@@ -13,7 +13,10 @@ const app = (url: string, baseUrl?: string) => ({
   command: 'node .output/server/index.mjs',
   url: `${url}/api/health`,
   reuseExistingServer: false,
-  env: { ...testAiEnv(baseUrl), NUXT_TURN_KEY_ID: '', NUXT_TURN_API_TOKEN: '', HOST: '127.0.0.1', PORT: new URL(url).port, NUXT_ALLOWED_ORIGIN: url },
+  env: { ...testAiEnv(baseUrl),
+    NUXT_PRICE_INPUT_PER_MTOK: url === COPILOT ? '2' : '',
+    NUXT_PRICE_OUTPUT_PER_MTOK: url === COPILOT ? '4' : '',
+    NUXT_TURN_KEY_ID: '', NUXT_TURN_API_TOKEN: '', HOST: '127.0.0.1', PORT: new URL(url).port, NUXT_ALLOWED_ORIGIN: url },
 })
 
 export default defineConfig({

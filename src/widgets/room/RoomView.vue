@@ -3,6 +3,7 @@ import { useRoomStore } from '../../entities/room/store'
 import { usePlayback } from '../../features/call/usePlayback'
 import { useWebRtc } from '../../features/call/useWebRtc'
 import { useRoomSocket } from '../../features/messaging/useRoomSocket'
+import AiMetrics from '../chat/AiMetrics.vue'
 import ChatPanel from '../chat/ChatPanel.vue'
 import InvitePanel from './InvitePanel.vue'
 import type { RoomAccess } from '../../../shared/contracts/rest'
@@ -148,5 +149,6 @@ const reasons: Partial<Record<typeof phase.value, string>> = {
     </section>
 
     <ChatPanel :access="access" class="lg:col-span-7" :state="store.state" :online="online" @send="send" />
+    <AiMetrics v-if="store.state.metrics" :metrics="store.state.metrics" class="lg:col-span-full" />
   </main>
 </template>

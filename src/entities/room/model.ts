@@ -1,6 +1,6 @@
 // What the client knows about a room. Pure, so it can be tested without a browser.
 import { LIMITS } from '../../../shared/contracts/limits'
-import type { ChatMessage, PublicParticipant, ServerEvent } from '../../../shared/contracts/ws'
+import type { ChatMessage, Metrics, PublicParticipant, ServerEvent } from '../../../shared/contracts/ws'
 
 /** State of the own connection to the server. */
 export type Phase = 'connecting' | 'online' | 'reconnecting' | 'offline' | 'expired' | 'unauthorized' | 'replaced'
@@ -11,6 +11,7 @@ export interface RoomState {
   messages: ChatMessage[]
   /** Sent but not yet confirmed; re-sent after a reconnect, the server drops repeats. */
   pending: { clientMessageId: string, text: string, consentVersion?: number }[]
+  metrics?: Metrics
   notice: string | null
 }
 
@@ -32,7 +33,11 @@ function confirm(state: RoomState, message: ChatMessage) {
 
 export function applyServerEvent(state: RoomState, event: ServerEvent): void {
   switch (event.type) {
+    case 'room:metrics':
+      state.metrics = event.metrics
+      break
     case 'room:joined':
+      state.metrics = event.metrics
       state.selfId = event.self.id
       state.participants = [...event.participants]
       state.messages = [...event.messages]

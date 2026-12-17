@@ -1,3 +1,4 @@
+import { recordAi } from '../services/ai/metrics'
 import { createAi } from '../services/ai/openai'
 import { createTranslator } from '../services/ai/translate'
 import { createIceServers } from '../services/ice'
@@ -11,7 +12,12 @@ export const roomApi = createRoomApi({ store: roomStore, allowedOrigin: () => us
 
 let sharedAi: ReturnType<typeof createAi> | undefined
 export function roomAi() {
-  return sharedAi ??= createAi(useRuntimeConfig())
+  return sharedAi ??= createAi(useRuntimeConfig(), (id, measurement, rates) => {
+    const room = roomStore.get(id)
+    if (!room) return
+    recordAi(room, measurement, rates)
+    realtime.publishMetrics(room)
+  })
 }
 
 let translator: ReturnType<typeof createTranslator> | undefined

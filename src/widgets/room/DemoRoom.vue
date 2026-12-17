@@ -2,6 +2,7 @@
 import type { RoomAccess } from '../../../shared/contracts/rest'
 import { useRoomStore } from '../../entities/room/store'
 import { useRoomSocket } from '../../features/messaging/useRoomSocket'
+import AiMetrics from '../chat/AiMetrics.vue'
 import ChatPanel from '../chat/ChatPanel.vue'
 
 const props = defineProps<{ access: RoomAccess }>()
@@ -33,5 +34,6 @@ function change(box: HTMLInputElement) {
     <p v-else-if="phase === 'connecting' || phase === 'reconnecting'" role="status">Підключення…</p>
     <p v-else role="alert">Сесія недоступна. Завершіть демо й почніть знову.</p>
     <ChatPanel :state="store.state" :online="online" :access="access" @send="send" />
+    <AiMetrics v-if="store.state.metrics" :metrics="store.state.metrics" class="lg:col-span-full" />
   </div>
 </template>

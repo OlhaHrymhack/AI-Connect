@@ -1,7 +1,10 @@
 import OpenAI from 'openai'
+import { price, type Measurement } from './metrics'
 import { createAiBudget } from './budget'
 
 interface Config {
+  priceInputPerMtok?: string | number
+  priceOutputPerMtok?: string | number
   openaiApiKey: string
   openaiBaseUrl: string
   openaiModel: string
@@ -9,7 +12,14 @@ interface Config {
   aiGlobalPerDay: number | string
 }
 
-export function createAi(config: Config) {
+function rate(value: string | number | undefined) {
+  if (value == null || String(value).trim() === '') return
+  const n = Number(value)
+  return Number.isFinite(n) && n >= 0 ? n : undefined
+}
+
+export function createAi(config: Config, record?: (id: string, m: Measurement, rates: { input?: number, output?: number }) => void) {
+  const rates = { input: rate(config.priceInputPerMtok), output: rate(config.priceOutputPerMtok) }
   const budget = createAiBudget(Number(config.aiGlobalPerHour), Number(config.aiGlobalPerDay))
   const model = config.openaiModel || 'gpt-5.4-nano'
   // Restrict custom endpoints to the local machine.
@@ -25,6 +35,8 @@ export function createAi(config: Config) {
   }) : null
 
   return {
+    measure: (id: string, m: Measurement) => record?.(id, m, rates),
+    cost: (usage?: Measurement['usage']) => price(usage, rates),
     model,
     client,
     budget,

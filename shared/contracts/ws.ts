@@ -73,16 +73,25 @@ export const ChatMessageSchema = z.object({
 })
 export type ChatMessage = z.infer<typeof ChatMessageSchema>
 
+const MetricsSchema = z.object({
+  requests: z.number(), errors: z.number(), cancelled: z.number(), missing: z.number(),
+  latencyMs: z.number().nullable(), ttftMs: z.number().nullable(),
+  inputTokens: z.number(), outputTokens: z.number(), costUsd: z.number().nullable(),
+})
+export type Metrics = z.infer<typeof MetricsSchema>
+
 export const ServerEventSchema = z.discriminatedUnion('type', [
   ...signals,
   z.object({
     type: z.literal('room:joined'),
+    metrics: MetricsSchema.optional(),
     self: PublicParticipantSchema,
     iceServers: z.array(iceServer),
     participants: z.array(PublicParticipantSchema),
     messages: z.array(ChatMessageSchema),
     expiresAt: z.number(),
   }),
+  z.object({ type: z.literal('room:metrics'), metrics: MetricsSchema }),
   z.object({ type: z.literal('room:participant-joined'), participant: PublicParticipantSchema }),
   z.object({ type: z.literal('room:participant-left'), participantId: z.string() }),
   z.object({ type: z.literal('room:consent-updated'), participantId: z.string(), consentToAi: z.boolean(), consentVersion: z.number().int().nonnegative().optional() }),

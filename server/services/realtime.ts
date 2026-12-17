@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import { LIMITS } from '../../shared/contracts/limits'
 import { CLOSE, ClientEventSchema, type ChatMessage, type ClientEvent, type IceServer, type PublicParticipant, type ServerEvent } from '../../shared/contracts/ws'
+import { metricsSnapshot } from './ai/metrics'
 import { createMessageTranslations } from './ai/messages'
 import type { Translate } from './ai/translate'
 import { stun } from './ice'
@@ -112,6 +113,7 @@ export function createRealtime({ store, iceServers, translate }: { store: RoomSt
     session.member = { roomId: room.id, participantId: participant.id }
     emit(session, {
       type: 'room:joined',
+      metrics: metricsSnapshot(room),
       iceServers: servers,
       self: view(room, participant),
       participants: room.participants.map(p => view(room, p)),
@@ -196,6 +198,9 @@ export function createRealtime({ store, iceServers, translate }: { store: RoomSt
   }
 
   return {
+    publishMetrics(room: Room) {
+      broadcast(room.id, { type: 'room:metrics', metrics: metricsSnapshot(room) })
+    },
     retryTranslation: translations.retry,
     open(connection: Connection) {
       if ([...sessions.values()].filter(s => !s.member).length >= LIMITS.maxPendingSockets)
