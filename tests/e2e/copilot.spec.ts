@@ -77,7 +77,7 @@ test('Copilot enforces access and consent, streams, cancels and only inserts on 
     await expect(page.getByTestId('message')).toHaveCount(2)
     await topic.click()
     await expect(suggestion).toHaveText('Привіт')
-    await page.getByRole('link', { name: 'Code Street, home' }).click()
+    await page.getByRole('link', { name: 'AI Connect, home' }).click()
     await expect.poll(() => aborted).toBe(2)
     expect(calls).toHaveLength(4)
   }

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Connect — Waiting Room &amp; Invite | Code Street</title>
+  <title>AI Connect — Waiting Room &amp; Invite</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config" data-stitch-original-src="36bdf287d39b78c8===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -118,12 +118,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Top Room Bar -->
     <header class="w-full border-b border-dark-outline-variant bg-dark-surface-container-low px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-lg">
-        <a href="#" class="flex flex-col leading-none tracking-tight select-none" aria-label="Code Street Home">
+        <a href="#" class="flex flex-col leading-none tracking-tight select-none" aria-label="AI Connect Home">
           <span class="font-headline text-body-md text-dark-on-surface uppercase font-bold flex items-center">
-            <span class="text-dark-primary mr-0.5">\</span>CODE
+            <span class="text-dark-primary mr-0.5">\</span>AI
           </span>
           <span class="font-headline text-body-md text-dark-on-surface uppercase font-bold flex items-center">
-            <span class="text-dark-primary mr-0.5">\</span>STREET
+            <span class="text-dark-primary mr-0.5">\</span>CONNECT
           </span>
         </a>
 
@@ -218,7 +218,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-gutter-xs">
             <span class="font-label text-label-md text-dark-on-surface-variant uppercase" data-design-text-token="label-md">INVITATION LINK</span>
             <div class="flex items-center gap-gutter-sm">
-              <input id="invite-url" type="url" readonly value="https://aiconnect.codestreet.tech/room/cs-8492" aria-label="Invitation URL" class="flex-1 px-gutter-md py-3 rounded-sm bg-dark-surface-container-lowest text-dark-on-surface border border-dark-outline-variant font-label text-label-sm focus:border-dark-primary focus:ring-1 focus:ring-dark-primary focus:outline-none">
+              <input id="invite-url" type="url" readonly value="https://app.example.com/room/cs-8492" aria-label="Invitation URL" class="flex-1 px-gutter-md py-3 rounded-sm bg-dark-surface-container-lowest text-dark-on-surface border border-dark-outline-variant font-label text-label-sm focus:border-dark-primary focus:ring-1 focus:ring-dark-primary focus:outline-none">
               <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="copyInvite()" class="px-gutter-lg py-3 rounded-xs bg-dark-primary text-dark-on-primary font-label text-label-md uppercase tracking-wider hover:bg-dark-on-primary-container transition-colors duration-state-change">
                 <span id="copy-btn-text" data-design-text-token="label-md">COPY LINK</span>
               </button>

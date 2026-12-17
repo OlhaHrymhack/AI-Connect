@@ -112,7 +112,7 @@ test('both participants receive video and audio, and a reload replaces the peer'
   await page.evaluate(() => {
     window.captured = window.peers.at(-1)!.getSenders().map(s => s.track!)
   })
-  await page.getByRole('link', { name: 'Code Street, home' }).click()
+  await page.getByRole('link', { name: 'AI Connect, home' }).click()
   await expect(page.getByLabel('Your Display Name')).toBeVisible()
   await expect.poll(() => page.evaluate(() => [
     ...window.captured.map(t => t.readyState), window.peers.at(-1)?.connectionState, window.sockets.at(-1)?.readyState,
