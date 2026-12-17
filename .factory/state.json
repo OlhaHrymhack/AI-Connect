@@ -105,10 +105,21 @@
       "commit": "be7d5ad90f01e6b4257d07e847152ec0ce71289e"
     },
     "T-007": {
-      "status": "READY",
-      "attempts": 0,
-      "evidence": [],
-      "updatedAt": "2026-12-16T17:08:45.533Z"
+      "status": "BLOCKED",
+      "attempts": 1,
+      "evidence": [
+        ".factory/evidence/tasks/T-007-verify-20261217T095737739Z-862235.json",
+        ".factory/evidence/reviews/T-007-review-20261217T095838746Z-bd87a3.json",
+        ".factory/evidence/tasks/T-007-verify-20261217T095931882Z-328516.json",
+        ".factory/evidence/reviews/T-007-review-20261217T095954255Z-0ed046.json"
+      ],
+      "updatedAt": "2026-12-17T10:00:11.865Z",
+      "taskHash": "6c67fec9710d007f",
+      "minRisk": "STRONG",
+      "baseRevision": "8995972c9ba233c13bdc1ac34a4c3e438e08df8b",
+      "nextAction": "replan",
+      "blocker": "Немає сервісу Render. Яка HTTPS-адреса та SHA першого ручного деплою? До цього HTTPS, WSS, SSE й довіра до IP-заголовка залишаються NOT_RUN.",
+      "blockedHash": "6c67fec9710d007f"
     },
     "T-008": {
       "status": "DONE",
@@ -158,7 +169,7 @@
       "evidence": []
     }
   },
-  "updatedAt": "2026-12-16T21:18:12.154Z",
-  "lastResult": "T-008: DONE",
+  "updatedAt": "2026-12-17T10:00:11.917Z",
+  "lastResult": "T-007: review PASS",
   "lastHandoff": "handoffs/T-008"
 }

@@ -1,4 +1,5 @@
 import type { H3Event } from 'h3'
+import { clientIp } from './clientIp'
 import { LIMITS } from '../../shared/contracts/limits'
 
 /** Reads at most the allowed number of bytes; null when the body is larger. */
@@ -18,8 +19,8 @@ function readLimitedBody(event: H3Event): Promise<string | null> {
 export async function roomRequest(event: H3Event) {
   return {
     origin: getRequestHeader(event, 'origin'),
-    // The socket address; the hosting proxy header is configured with the deployment (T-007).
-    ip: getRequestIP(event) ?? 'unknown',
+    ip: clientIp(getRequestIP(event) ?? 'unknown', getRequestHeader(event, 'cf-connecting-ip'),
+      process.env.RENDER === 'true' && process.env.RENDER_VERIFIED_CLIENT_IP === 'true'),
     body: await readLimitedBody(event),
   }
 }
