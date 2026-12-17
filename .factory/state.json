@@ -221,16 +221,24 @@
       "commit": "f69eb5a92390940677653fab1795a9b0c55b711f"
     },
     "T-014": {
-      "status": "READY",
-      "attempts": 0,
-      "evidence": [],
-      "updatedAt": "2026-12-17T15:31:18.300Z",
-      "taskHash": "84303b6931017729",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence": [
+        ".factory/evidence/tasks/T-014-verify-20261217T171025238Z-3bd5ed.json",
+        ".factory/evidence/reviews/T-014-review-20261217T171125084Z-f28922.json",
+        ".factory/evidence/qa/T-014-qa-20261217T171306844Z-dd40bf.json",
+        ".factory/evidence/tasks/T-014-verify-20261217T171341803Z-a1b0f9.json",
+        ".factory/evidence/reviews/T-014-review-20261217T171435168Z-4c4e73.json",
+        ".factory/evidence/qa/T-014-qa-20261217T171510673Z-a18e6b.json"
+      ],
+      "updatedAt": "2026-12-17T17:15:16.611Z",
+      "taskHash": "c350caca5c7e8dc6",
       "minRisk": "STRONG",
       "baseRevision": "8f6dfda09126a90eb2ab3eab2c56215e45f38fdf",
-      "nextAction": "replan",
+      "nextAction": null,
       "blocker": null,
-      "blockedHash": "84303b6931017729"
+      "blockedHash": "36683ba48f5c23a6",
+      "commit": "a6bce7f615faa54fdc4f1eed66e8fdbf3adf2c81"
     },
     "T-015": {
       "status": "DONE",
@@ -248,9 +256,15 @@
       "blocker": null,
       "blockedHash": "4146ad008f2a7ef2",
       "commit": "22f044225a28a047f2f7591e72c56954a32575d9"
+    },
+    "T-016": {
+      "status": "READY",
+      "attempts": 0,
+      "evidence": [],
+      "updatedAt": "2026-12-17T17:15:16.615Z"
     }
   },
-  "updatedAt": "2026-12-17T15:31:18.300Z",
-  "lastResult": "T-015: DONE",
-  "lastHandoff": "handoffs/T-015"
+  "updatedAt": "2026-12-17T17:15:16.615Z",
+  "lastResult": "T-014: DONE",
+  "lastHandoff": "handoffs/T-014"
 }

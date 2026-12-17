@@ -3,10 +3,10 @@
 _Generated from `.factory/state.json`. Do not edit._
 
 - Approved: 2026-12-16T16:26:36.993Z
-- Active task: T-014 (QA, repairs 1) — see [[TASKS#T-014]]
-- Done: 14/16
-- Ready: none
-- Last result: T-014: qa PASS
+- Active task: none
+- Done: 15/16
+- Ready: T-016
+- Last result: T-014: DONE
 - Blockers: none
-- Next action: write handoff, commit, factory.mjs done
-- Last handoff: [[handoffs/T-015]]
+- Next action: factory.mjs next
+- Last handoff: [[handoffs/T-014]]

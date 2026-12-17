@@ -1,0 +1,78 @@
+{
+  "runId": "20261217T171306844Z-dd40bf",
+  "id": "T-014",
+  "gate": "qa",
+  "timestamp": "2026-12-17T17:13:06.844Z",
+  "sourceHash": "0f642ca1fb98b981",
+  "configHash": "4d941f88662b099f",
+  "revision": "b804493b3f3963ff1d077210dc28f5c4a71a4121",
+  "result": "FAIL",
+  "taskHash": "c350caca5c7e8dc6",
+  "report": {
+    "taskId": "T-014",
+    "sourceHash": "0f642ca1fb98b981",
+    "verdict": "PASS",
+    "environment": "curl via filtering proxy against https://ai-connect-k8lc.onrender.com (commit d360a9f), GitHub public API, local repo read-only",
+    "scenarios": [
+      {
+        "name": "Acceptance criteria vs README/handoff/ADR-016",
+        "expected": "Criteria covered; video visibly NOT_RUN; owner-reported checks not shown as machine-verified",
+        "actual": "Met; video NOT_RUN in README and handoff; owner-reported checks labelled as such",
+        "result": "PASS"
+      },
+      {
+        "name": "Prod /api/health",
+        "expected": "status ok, commit d360a9f50ea781d6c0aaf74c52b37c899fa58dd0",
+        "actual": "matches",
+        "result": "PASS"
+      },
+      {
+        "name": "Prod language by Accept-Language",
+        "expected": "lang=en for en-US, Ukrainian for uk-UA",
+        "actual": "lang=en and lang=uk (only the lang attribute checked)",
+        "result": "PASS"
+      },
+      {
+        "name": "POST /api/rooms without Origin",
+        "expected": "Refused, no room created",
+        "actual": "HTTP 403",
+        "result": "PASS"
+      },
+      {
+        "name": "GET /api/sse-check",
+        "expected": "404",
+        "actual": "404",
+        "result": "PASS"
+      },
+      {
+        "name": "README limits and env vs repo",
+        "expected": "Consistent, no secret values",
+        "actual": "Consistent; no secrets found",
+        "result": "PASS"
+      },
+      {
+        "name": "CI runs d360a9f push/main and 109c99b pull_request",
+        "expected": "success",
+        "actual": "both success",
+        "result": "PASS"
+      },
+      {
+        "name": "Cross-network video, relay=1, Copilot SSE, WSS smoke, healthcheck on prod, clean clone, demo video",
+        "expected": "Verified",
+        "actual": "Not executed by QA (owner-reported or out of scope)",
+        "result": "NOT_RUN"
+      }
+    ],
+    "defects": [
+      {
+        "severity": "LOW",
+        "explanation": "CI e2e inclusion is inferred from the GitHub API run result; the workflow content was not checked and the verify gate has no e2e."
+      },
+      {
+        "severity": "LOW",
+        "explanation": "README says the first request after idle takes up to a minute, the handoff says about 12 s. Both are consistent as an upper bound."
+      }
+    ],
+    "artifacts": []
+  }
+}

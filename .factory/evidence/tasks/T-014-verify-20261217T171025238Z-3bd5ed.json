@@ -1,0 +1,61 @@
+{
+  "runId": "20261217T171025238Z-3bd5ed",
+  "id": "T-014",
+  "gate": "verify",
+  "timestamp": "2026-12-17T17:10:25.238Z",
+  "sourceHash": "9db61ac4bad55dcc",
+  "configHash": "4d941f88662b099f",
+  "revision": "b804493b3f3963ff1d077210dc28f5c4a71a4121",
+  "result": "PASS",
+  "taskHash": "c350caca5c7e8dc6",
+  "risk": "STRONG",
+  "checks": [
+    {
+      "name": "typecheck",
+      "command": "pnpm run typecheck",
+      "exitCode": 0,
+      "durationMs": 7286,
+      "result": "PASS",
+      "timedOut": false,
+      "log": ".factory/tmp/T-014-typecheck.log"
+    },
+    {
+      "name": "lint",
+      "command": "pnpm run lint",
+      "exitCode": 0,
+      "durationMs": 4930,
+      "result": "PASS",
+      "timedOut": false,
+      "log": ".factory/tmp/T-014-lint.log"
+    },
+    {
+      "name": "test",
+      "command": "pnpm run test",
+      "exitCode": 0,
+      "durationMs": 2637,
+      "result": "PASS",
+      "timedOut": false,
+      "log": ".factory/tmp/T-014-test.log"
+    },
+    {
+      "name": "build",
+      "command": "pnpm run build",
+      "exitCode": 0,
+      "durationMs": 11538,
+      "result": "PASS",
+      "timedOut": false,
+      "log": ".factory/tmp/T-014-build.log"
+    },
+    {
+      "name": "security",
+      "command": "pnpm run security",
+      "exitCode": 0,
+      "durationMs": 2066,
+      "result": "PASS",
+      "timedOut": false,
+      "log": ".factory/tmp/T-014-security.log"
+    }
+  ],
+  "violations": [],
+  "deletedTests": []
+}
