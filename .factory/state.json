@@ -224,10 +224,33 @@
       "status": "READY",
       "attempts": 0,
       "evidence": [],
-      "updatedAt": "2026-12-17T14:13:17.280Z"
+      "updatedAt": "2026-12-17T15:31:18.300Z",
+      "taskHash": "84303b6931017729",
+      "minRisk": "STRONG",
+      "baseRevision": "8f6dfda09126a90eb2ab3eab2c56215e45f38fdf",
+      "nextAction": "replan",
+      "blocker": null,
+      "blockedHash": "84303b6931017729"
+    },
+    "T-015": {
+      "status": "DONE",
+      "attempts": 0,
+      "evidence": [
+        ".factory/evidence/tasks/T-015-verify-20261217T153030735Z-c74b46.json",
+        ".factory/evidence/reviews/T-015-review-20261217T153103857Z-2ac532.json",
+        ".factory/evidence/reviews/T-015-review-20261217T153110414Z-d7b368.json"
+      ],
+      "updatedAt": "2026-12-17T15:31:18.299Z",
+      "taskHash": "88d0a45cbf94213e",
+      "minRisk": "BALANCED",
+      "baseRevision": "10b761810db3fb5527c5c169f65f774a38267492",
+      "nextAction": null,
+      "blocker": null,
+      "blockedHash": "4146ad008f2a7ef2",
+      "commit": "22f044225a28a047f2f7591e72c56954a32575d9"
     }
   },
-  "updatedAt": "2026-12-17T14:13:17.280Z",
-  "lastResult": "T-007: DONE",
-  "lastHandoff": "handoffs/T-007"
+  "updatedAt": "2026-12-17T15:31:18.300Z",
+  "lastResult": "T-015: DONE",
+  "lastHandoff": "handoffs/T-015"
 }

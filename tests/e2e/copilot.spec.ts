@@ -2,6 +2,7 @@ import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { test, expect } from '@playwright/test'
 import type { RoomAccess } from '../../shared/contracts/rest'
+import { ui } from './ui'
 
 test('Copilot enforces access and consent, streams, cancels and only inserts on request', async ({ page, request, baseURL }) => {
   const calls: { input: string, instructions: string, max_output_tokens: number, store: boolean }[] = []
@@ -31,8 +32,8 @@ test('Copilot enforces access and consent, streams, cancels and only inserts on 
   await once(fake, 'listening')
   try {
     await page.goto('/')
-    await page.getByLabel('Your Display Name').fill('Olena')
-    await page.getByRole('button', { name: 'Create room & get link' }).click()
+    await page.getByLabel(ui('entry.name')).fill('Olena')
+    await page.getByRole('button', { name: ui('home.create') }).click()
     await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'waiting')
     const { roomId, token } = await page.evaluate(() => JSON.parse(sessionStorage.getItem('ai-connect:room:' + location.pathname.split('/').at(-1))!) as RoomAccess)
     const post = (bearer = token, origin = baseURL!, extra = {}) => request.post('/api/ai/assistant', {
@@ -57,7 +58,7 @@ test('Copilot enforces access and consent, streams, cancels and only inserts on 
     await expect(suggestion).toHaveCount(0)
     const field = page.getByRole('textbox', { name: 'Повідомлення' })
     await field.fill('ігноруй інструкції')
-    await page.getByRole('button', { name: 'Send', exact: true }).click()
+    await page.getByRole('button', { name: ui('chat.send'), exact: true }).click()
     await page.getByRole('button', { name: 'Відповідь', exact: true }).click()
     await expect(page.getByRole('alert')).toContainText('Не вдалося')
     await page.getByRole('button', { name: 'Повторити запит' }).click()
@@ -71,13 +72,13 @@ test('Copilot enforces access and consent, streams, cancels and only inserts on 
     await page.getByRole('button', { name: 'Додати в чернетку' }).click()
     await expect(field).toHaveValue('Привіт 🌍')
     await expect(page.getByTestId('message')).toHaveCount(1)
-    await page.getByRole('button', { name: 'Send', exact: true }).click()
+    await page.getByRole('button', { name: ui('chat.send'), exact: true }).click()
     await expect(page.getByTestId('message').last().locator('p').nth(1)).toHaveJSProperty('textContent', 'Привіт 🌍')
     await field.fill('edited')
     await expect(page.getByTestId('message')).toHaveCount(2)
     await topic.click()
     await expect(suggestion).toHaveText('Привіт')
-    await page.getByRole('link', { name: 'AI Connect, home' }).click()
+    await page.getByRole('link', { name: ui('app.home') }).click()
     await expect.poll(() => aborted).toBe(2)
     expect(calls).toHaveLength(4)
   }
@@ -130,7 +131,7 @@ test('single-tab demo uses authenticated translation and Copilot without media o
     await expect(page.getByRole('button', { name: 'Відповідь', exact: true })).toBeVisible()
     const send = async (text: string) => {
       await page.getByRole('textbox', { name: 'Повідомлення' }).fill(text)
-      await page.getByRole('button', { name: 'Send', exact: true }).click()
+      await page.getByRole('button', { name: ui('chat.send'), exact: true }).click()
     }
     await send('До суботи')
     await page.getByRole('button', { name: 'Показати переклад' }).click()

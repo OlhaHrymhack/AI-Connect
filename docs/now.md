@@ -4,9 +4,9 @@ _Generated from `.factory/state.json`. Do not edit._
 
 - Approved: 2026-12-16T16:26:36.993Z
 - Active task: none
-- Done: 13/14
+- Done: 14/15
 - Ready: T-014
-- Last result: T-007: DONE
+- Last result: T-015: DONE
 - Blockers: none
 - Next action: factory.mjs next
-- Last handoff: [[handoffs/T-007]]
+- Last handoff: [[handoffs/T-015]]

@@ -1,11 +1,12 @@
 import type { RoomAccess } from '../../../shared/contracts/rest'
+import type { MessageKey } from '../../shared/i18n/messages'
 import { readEvents } from './stream'
 
 type Mode = 'reply' | 'topic'
 
 export function useCopilot(access: RoomAccess) {
   const text = ref('')
-  const error = ref('')
+  const error = ref<MessageKey | null>(null)
   const loading = ref(false)
   let current: AbortController | undefined
   let last: Mode = 'topic'
@@ -15,7 +16,7 @@ export function useCopilot(access: RoomAccess) {
     current = undefined
     loading.value = false
     text.value = ''
-    error.value = ''
+    error.value = null
   }
 
   async function ask(mode: Mode) {
@@ -40,14 +41,14 @@ export function useCopilot(access: RoomAccess) {
     catch (e) {
       if (current !== request) return
       text.value = ''
-      const messages: Record<string, string> = {
-        403: 'Потрібна згода на AI.',
-        409: 'Попередній запит ще завершується.',
-        429: 'Вичерпано ліміт AI-запитів.',
-        503: 'Сервіс AI не налаштовано.',
-        timeout: 'Час очікування вичерпано.',
+      const messages: Record<string, MessageKey> = {
+        403: 'copilot.consentRequired',
+        409: 'copilot.busy',
+        429: 'copilot.rateLimited',
+        503: 'copilot.unavailable',
+        timeout: 'copilot.timeout',
       }
-      error.value = messages[e instanceof Error ? e.message : ''] ?? 'Не вдалося отримати підказку.'
+      error.value = messages[e instanceof Error ? e.message : ''] ?? 'copilot.failed'
     }
     finally {
       if (current === request) {

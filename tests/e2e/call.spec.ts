@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { ui } from './ui'
 
 declare global {
   interface Window {
@@ -30,8 +31,8 @@ async function observe(page: Page, denied = false) {
 
 async function enter(page: Page, url: string, host: boolean) {
   await page.goto(url)
-  await page.getByLabel('Your Display Name').fill(host ? 'Olena' : 'John')
-  await page.getByRole('button', { name: host ? 'Create room & get link' : 'Join room' }).click()
+  await page.getByLabel(ui('entry.name')).fill(host ? 'Olena' : 'John')
+  await page.getByRole('button', { name: host ? ui('home.create') : ui('entry.join') }).click()
   await expect(page.getByTestId('invite-link')).toBeVisible()
 }
 
@@ -99,7 +100,7 @@ test('both participants receive video and audio, and a reload replaces the peer'
   })
   await expect(page.getByTestId('video-status')).toHaveAttribute('data-state', 'failed')
   await page.getByRole('textbox', { name: 'Повідомлення' }).fill('chat after ICE failure')
-  await page.getByRole('button', { name: 'Send', exact: true }).click()
+  await page.getByRole('button', { name: ui('chat.send'), exact: true }).click()
   await expect(guest.getByTestId('message').getByText('chat after ICE failure', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Повторити відеоз’єднання' }).click()
   await expect.poll(() => guest.evaluate(() => window.peers.map(pc => pc.connectionState)))
@@ -112,8 +113,8 @@ test('both participants receive video and audio, and a reload replaces the peer'
   await page.evaluate(() => {
     window.captured = window.peers.at(-1)!.getSenders().map(s => s.track!)
   })
-  await page.getByRole('link', { name: 'AI Connect, home' }).click()
-  await expect(page.getByLabel('Your Display Name')).toBeVisible()
+  await page.getByRole('link', { name: ui('app.home') }).click()
+  await expect(page.getByLabel(ui('entry.name'))).toBeVisible()
   await expect.poll(() => page.evaluate(() => [
     ...window.captured.map(t => t.readyState), window.peers.at(-1)?.connectionState, window.sockets.at(-1)?.readyState,
   ])).toEqual(['ended', 'ended', 'closed', 3])
@@ -160,7 +161,7 @@ test('relay-only mode keeps chat working without a TURN configuration', async ({
   await enter(guest, page.url() + '?relay=1', false)
   await expect.poll(() => guest.evaluate(() => window.peers[0]?.getConfiguration().iceTransportPolicy)).toBe('relay')
   await guest.getByRole('textbox', { name: 'Повідомлення' }).fill('still online')
-  await guest.getByRole('button', { name: 'Send' }).click()
+  await guest.getByRole('button', { name: ui('chat.send') }).click()
   await expect(page.getByTestId('message')).toHaveText(/still online/)
 })
 
@@ -177,8 +178,8 @@ test('manual retry after a 4001 timeout reacquires the microphone and camera', a
     }
   })
   await page.goto('/')
-  await page.getByLabel('Your Display Name').fill('Olena')
-  await page.getByRole('button', { name: 'Create room & get link' }).click()
+  await page.getByLabel(ui('entry.name')).fill('Olena')
+  await page.getByRole('button', { name: ui('home.create') }).click()
   await playing(page, 'local')
   await page.getByRole('button', { name: 'Камера', exact: true }).click()
   await page.getByRole('button', { name: 'Завершити дзвінок' }).click()

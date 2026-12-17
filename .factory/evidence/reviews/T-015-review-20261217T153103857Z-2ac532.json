@@ -1,0 +1,36 @@
+{
+  "runId": "20261217T153103857Z-2ac532",
+  "id": "T-015",
+  "gate": "review",
+  "timestamp": "2026-12-17T15:31:03.857Z",
+  "sourceHash": "b7f210e03f941ad7",
+  "configHash": "4d941f88662b099f",
+  "revision": "10b761810db3fb5527c5c169f65f774a38267492",
+  "result": "PASS",
+  "taskHash": "88d0a45cbf94213e",
+  "report": {
+    "taskId": "T-015",
+    "sourceHash": "b7f210e03f941ad7",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "LOW",
+        "file": "docs/handoffs/T-015.md:13",
+        "explanation": "The e2e results (38/38/39 scenarios) are not covered by the recorded verify evidence, which has only typecheck, lint and test. They are the author's claim. A test server on port 4320 is also still running in the sandbox.",
+        "fix": "Treat e2e as author-reported, or add e2e to the task checks. Stop the leftover server on port 4320."
+      },
+      {
+        "severity": "LOW",
+        "file": "tests/unit/i18n.test.ts",
+        "explanation": "The auto-scan only catches Cyrillic. English literals outside the dictionary rely on manual review. The acceptance criteria and the handoff both document this.",
+        "fix": "Optional: add a heuristic scan of template text nodes later."
+      },
+      {
+        "severity": "LOW",
+        "file": "src/shared/i18n/messages.ts:375",
+        "explanation": "An unknown error code falls back to `error.INVALID`, whose text may be misleading, for example for a network or server fault. This meets the acceptance criterion, which asks for a generic message.",
+        "fix": "Optional: add a dedicated generic error key."
+      }
+    ]
+  }
+}
