@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Connect · X-Ray</title>
+<style>
+body{margin:8vh auto;padding:0 5vw;max-width:840px;background:#101723;color:#eef5ff;font:16px/1.55 system-ui}
+small,h2{color:#80dfcc;letter-spacing:.04em}h1{font-size:clamp(26px,5vw,42px);margin:10px 0}
+form{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0}
+input,select,button,article{background:#192538;color:inherit;border:1px solid #40506c;padding:12px;border-radius:10px;font:inherit}
+input{flex:1 1 300px;min-width:0}button{background:#80dfcc;color:#102134;cursor:pointer;font-weight:650}
+article{margin:12px 0;padding:18px;overflow-wrap:anywhere}h2{font-size:16px;margin:0}p{white-space:pre-wrap;margin-bottom:0}
+</style>
+<small>AI CONNECT / X-RAY · {{.}}</small>
+<h1>Пам’ять проєкту</h1>
+Знайдіть рішення команди, історію завдання або функцію в коді.
+<form>
+<input name="query" aria-label="Запит" required placeholder="Наприклад, переклад повідомлень" maxlength="150">
+<select aria-label="Джерело" name="tool"><option value="search_memory">Документація</option><option value="search_graph">Граф коду</option></select>
+<button>Знайти</button>
+</form>
+<main aria-live="polite"></main>
+<script>
+const output=document.querySelector('main')
+document.querySelector('form').onsubmit=async event=>{
+  event.preventDefault()
+  const body=new URLSearchParams(new FormData(event.target))
+  const button=event.target.querySelector('button')
+  button.disabled=true
+  output.textContent='Шукаю…'
+  try {
+    const response=await fetch('/search',{method:'POST',body})
+    if(!response.ok)throw Error()
+    const data=await response.json()
+    const hits=Array.isArray(data)?data:data.results||[]
+    output.textContent=hits.length?'':'Збігів немає. Спробуйте інший запит.'
+    for(const hit of hits){
+      const card=document.createElement('article')
+      const title=document.createElement('h2')
+      title.textContent=hit.qn||hit.title
+      const text=document.createElement('p')
+      text.textContent=hit.content||hit.preview
+      card.append(title,text)
+      output.append(card)
+    }
+  }catch{output.textContent='Пошук недоступний. Перевірте X-Ray і Ollama.'}
+  finally{button.disabled=false}
+}
+</script>
+</html>
