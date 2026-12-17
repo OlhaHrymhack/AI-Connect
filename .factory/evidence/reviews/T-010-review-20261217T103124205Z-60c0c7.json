@@ -1,0 +1,24 @@
+{
+  "runId": "20261217T103124205Z-60c0c7",
+  "id": "T-010",
+  "gate": "review",
+  "timestamp": "2026-12-17T10:31:24.205Z",
+  "sourceHash": "1cb2f2bb1c96cbea",
+  "configHash": "4d941f88662b099f",
+  "revision": "9375d1a1226b46a0c5babd5db7104b4045de6a1d",
+  "result": "PASS",
+  "taskHash": "095a61421b16675c",
+  "report": {
+    "taskId": "T-010",
+    "sourceHash": "1cb2f2bb1c96cbea",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "LOW",
+        "file": "app/pages/demo.vue:15",
+        "explanation": "Demo access lives only in a Vue ref. Reload loses the active room and its chat, and starting again consumes another creation slot. ARCHITECTURE §6 describes tab-scoped session storage and reload recovery for rooms.",
+        "fix": "Store demo access under a separate sessionStorage key, restore it on mount, clear it on explicit exit or expiry, and test that reload resumes the demo without creating a room or requesting media."
+      }
+    ]
+  }
+}

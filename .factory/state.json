@@ -154,10 +154,20 @@
       "commit": "34e39510b7a7280f6d484a330d59e5239ba4aa82"
     },
     "T-010": {
-      "status": "READY",
+      "status": "DONE",
       "attempts": 0,
-      "evidence": [],
-      "updatedAt": "2026-12-17T10:29:05.368Z"
+      "evidence": [
+        ".factory/evidence/tasks/T-010-verify-20261217T103056423Z-3faf23.json",
+        ".factory/evidence/reviews/T-010-review-20261217T103124205Z-60c0c7.json",
+        ".factory/evidence/tasks/T-010-verify-20261217T103203142Z-d072bc.json",
+        ".factory/evidence/reviews/T-010-review-20261217T103236823Z-df02e2.json"
+      ],
+      "updatedAt": "2026-12-17T10:33:27.753Z",
+      "taskHash": "095a61421b16675c",
+      "minRisk": "STRONG",
+      "baseRevision": "9375d1a1226b46a0c5babd5db7104b4045de6a1d",
+      "nextAction": null,
+      "commit": "4a7759a9400da6d31cd7647137425feaf4284c47"
     },
     "T-011": {
       "status": "READY",
@@ -181,7 +191,7 @@
       "evidence": []
     }
   },
-  "updatedAt": "2026-12-17T10:29:05.368Z",
-  "lastResult": "T-009: DONE",
-  "lastHandoff": "handoffs/T-009"
+  "updatedAt": "2026-12-17T10:33:27.754Z",
+  "lastResult": "T-010: DONE",
+  "lastHandoff": "handoffs/T-010"
 }
