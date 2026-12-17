@@ -8,6 +8,7 @@ const result = computed(() => props.message.translation)
 const busy = ref(false)
 const error = ref('')
 const reasons: Record<NonNullable<Translation['reason']>, string> = {
+  demo: 'Приклад · MOCK',
   same_language: 'Ви обрали ту саму мову',
   no_consent: 'Автор не надав згоди',
   no_recipient: 'Співрозмовник не в мережі',

@@ -41,7 +41,7 @@ export function createRealtime({ store, iceServers, translate }: { store: RoomSt
   }
 
   const translations = createMessageTranslations(store,
-    (id, participantId) => inRoom(id).some(s => s.member?.participantId === participantId),
+    (id, participantId) => store.get(id)?.mockId === participantId || inRoom(id).some(s => s.member?.participantId === participantId),
     broadcast, translate)
 
   const view = (room: Room, participant: Participant): PublicParticipant => ({
@@ -51,7 +51,7 @@ export function createRealtime({ store, iceServers, translate }: { store: RoomSt
     role: participant.role,
     consentToAi: participant.consentToAi,
     consentVersion: participant.consentVersion,
-    online: inRoom(room.id).some(s => s.member?.participantId === participant.id),
+    online: room.mockId === participant.id || inRoom(room.id).some(s => s.member?.participantId === participant.id),
   })
 
   /** Forgets the connection and tells the room that the participant went offline. */
@@ -91,6 +91,7 @@ export function createRealtime({ store, iceServers, translate }: { store: RoomSt
 
     clearTimeout(session.authTimer)
     session.joining = participant.id
+    if (room.mockId) return join(session, room, participant, [])
     if (!iceServers) return join(session, room, participant, stun)
     let cached = credentials.get(participant)
     if (!cached || cached.until <= Date.now()) {

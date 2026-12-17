@@ -55,7 +55,7 @@ export type PublicParticipant = z.infer<typeof PublicParticipantSchema>
 const translationFields = {
   status: z.enum(['pending', 'skipped', 'failed', 'completed']),
   text: z.string().optional(),
-  reason: z.enum(['same_language', 'no_consent', 'no_recipient', 'rate_limited', 'truncated', 'timeout', 'upstream', 'unavailable']).optional(),
+  reason: z.enum(['demo', 'same_language', 'no_consent', 'no_recipient', 'rate_limited', 'truncated', 'timeout', 'upstream', 'unavailable']).optional(),
 }
 const TranslationSchema = z.object(translationFields)
 export type Translation = z.infer<typeof TranslationSchema>

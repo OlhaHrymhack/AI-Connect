@@ -10,7 +10,7 @@ interface MediaSession {
   stopMedia: () => void
 }
 
-export function useRoomSocket(access: RoomAccess, media: MediaSession) {
+export function useRoomSocket(access: RoomAccess, media?: MediaSession) {
   const store = useRoomStore()
   const phase = ref<Phase>('connecting')
   let room: ReturnType<typeof createRoomController> | null = null
@@ -21,18 +21,18 @@ export function useRoomSocket(access: RoomAccess, media: MediaSession) {
     const current = ++generation
     ended.value = false
     phase.value = 'connecting'
-    await media.prepare()
+    await media?.prepare()
     if (current !== generation) return
     room = createRoomController({
       url: `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`,
       auth: { roomId: access.roomId, token: access.token },
       state: () => store.state,
       apply: store.apply,
-      onMediaEvent: media.receive,
+      onMediaEvent: media?.receive,
       onPhase: (next) => {
         phase.value = next
-        if (next === 'expired' || next === 'unauthorized' || next === 'replaced') media.stopMedia()
-        else if (next !== 'online') media.disconnect()
+        if (next === 'expired' || next === 'unauthorized' || next === 'replaced') media?.stopMedia()
+        else if (next !== 'online') media?.disconnect()
       },
       network: window,
     })
@@ -43,7 +43,7 @@ export function useRoomSocket(access: RoomAccess, media: MediaSession) {
     generation++
     room?.stop()
     room = null
-    media.stopMedia()
+    media?.stopMedia()
     ended.value = true
     phase.value = 'offline'
   }

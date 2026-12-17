@@ -12,6 +12,7 @@ export const EntrySchema = z.object({
   language: LanguageSchema,
   consentToAi: z.boolean().default(false),
 })
+export const CreateRoomSchema = EntrySchema.extend({ demo: z.boolean().optional() })
 export type Entry = z.infer<typeof EntrySchema>
 
 export interface RoomAccess {

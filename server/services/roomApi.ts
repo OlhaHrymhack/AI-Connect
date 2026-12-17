@@ -1,6 +1,6 @@
 // REST behaviour of rooms, independent of the HTTP framework.
 import { LIMITS } from '../../shared/contracts/limits'
-import { EntrySchema, ROOM_ID, type ApiError, type ApiErrorCode, type RoomAccess } from '../../shared/contracts/rest'
+import { CreateRoomSchema, ROOM_ID, type ApiError, type ApiErrorCode, type RoomAccess } from '../../shared/contracts/rest'
 import { isAllowedOrigin } from '../utils/origin'
 import { createRateLimiter } from './rateLimit'
 import type { Participant, Room, RoomStore } from './rooms'
@@ -25,7 +25,7 @@ const access = (status: number, room: Room, participant: Participant): RoomRespo
 function parseEntry(body: string | null) {
   if (body === null || Buffer.byteLength(body) > LIMITS.maxBodyBytes) return null
   try {
-    return EntrySchema.safeParse(JSON.parse(body)).data ?? null
+    return CreateRoomSchema.safeParse(JSON.parse(body)).data ?? null
   }
   catch {
     return null
@@ -52,7 +52,8 @@ export function createRoomApi(deps: { store: RoomStore, allowedOrigin: () => str
       const entry = parseEntry(request.body)
       if (!entry) return invalid()
       if (!creates.take(request.ip)) return limited()
-      const made = deps.store.create(entry)
+      const { demo, ...host } = entry
+      const made = deps.store.create(host, demo)
       return made ? access(201, made.room, made.participant) : limited()
     },
 
@@ -61,7 +62,7 @@ export function createRoomApi(deps: { store: RoomStore, allowedOrigin: () => str
       if (!joins.take(request.ip)) return limited()
       const entry = parseEntry(request.body)
       if (!entry) return invalid()
-      const joined = ROOM_ID.test(roomId) ? deps.store.join(roomId, entry) : 'not_found'
+      const joined = ROOM_ID.test(roomId) ? deps.store.join(roomId, { name: entry.name, language: entry.language, consentToAi: entry.consentToAi }) : 'not_found'
       if (joined === 'not_found') return fail(404, 'ROOM_NOT_FOUND', 'The room does not exist or has expired.')
       if (joined === 'full') return fail(403, 'ROOM_FULL', 'The room already has two participants.')
       return access(200, joined.room, joined.participant)

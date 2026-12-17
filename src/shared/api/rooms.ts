@@ -2,7 +2,7 @@ import type { ApiError, Entry, RoomAccess } from '../../../shared/contracts/rest
 
 type Result = { ok: true, access: RoomAccess } | { ok: false, error: ApiError }
 
-async function post(url: string, entry: Entry): Promise<Result> {
+async function post(url: string, entry: Entry & { demo?: boolean }): Promise<Result> {
   try {
     const response = await fetch(url, {
       method: 'POST',
@@ -17,5 +17,6 @@ async function post(url: string, entry: Entry): Promise<Result> {
   }
 }
 
+export const createDemo = (entry: Entry) => post('/api/rooms', { ...entry, demo: true })
 export const createRoom = (entry: Entry) => post('/api/rooms', entry)
 export const joinRoom = (roomId: string, entry: Entry) => post(`/api/rooms/${encodeURIComponent(roomId)}/join`, entry)

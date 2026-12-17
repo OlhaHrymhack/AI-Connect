@@ -43,6 +43,7 @@ async function openByCode() {
       <p class="max-w-prose text-muted">
         Приватні 1-на-1 відеокімнати з прямим WebRTC-потоком, асинхронним AI-перекладом чату (UK/EN) та потоковим AI Copilot.
       </p>
+      <NuxtLink to="/demo" class="choice self-start text-accent-soft">Демо AI без співрозмовника →</NuxtLink>
       <p class="label border-t border-line pt-3">Max 2 participants · 60 min room TTL · Nuxt 4 + Nitro + OpenAI</p>
     </section>
 

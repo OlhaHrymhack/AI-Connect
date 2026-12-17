@@ -85,3 +85,76 @@ test('Copilot enforces access and consent, streams, cancels and only inserts on 
     fake.close()
   }
 })
+
+test('single-tab demo uses authenticated translation and Copilot without media or fabricated AI output', async ({ page, request, baseURL }) => {
+  let calls = 0
+  const fake = createServer(async (req, res) => {
+    let body = ''
+    for await (const chunk of req) body += chunk
+    calls++
+    if (calls > 2) return res.writeHead(503).end('{}')
+    if (JSON.parse(body).stream) {
+      res.writeHead(200, { 'content-type': 'text/event-stream' })
+      res.write('data: {"type":"response.output_text.delta","delta":"Можемо зустрітися біля метро."}\n\n')
+      res.end('data: {"type":"response.completed","response":{"usage":{"input_tokens":21,"output_tokens":8}}}\n\n')
+      return
+    }
+    const text = JSON.stringify({ translatedText: 'See you on Saturday', detectedLanguage: 'uk' })
+    res.writeHead(200, { 'content-type': 'application/json' })
+    res.end(JSON.stringify({ object: 'response', status: 'completed', output: [
+      { type: 'message', role: 'assistant', content: [{ type: 'output_text', text }] },
+    ] }))
+  })
+  fake.listen(4398, '127.0.0.1')
+  await once(fake, 'listening')
+  try {
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        sessionStorage.setItem('capture', 'unexpected')
+        throw new Error('No media in demo')
+      }
+    })
+    await page.goto('/demo')
+    const created = page.waitForResponse(r => r.url().endsWith('/api/rooms'))
+    await page.getByRole('button', { name: 'Почати демо' }).click()
+    const { roomId } = await (await created).json() as RoomAccess
+    const headers = { origin: baseURL! }
+    expect((await request.post('/api/rooms/' + roomId + '/join', { headers, data: { name: 'Other', language: 'en' } })).status()).toBe(403)
+    for (const route of ['assistant', 'translate'])
+      expect((await request.post('/api/ai/' + route, { headers, data: { roomId } })).status()).toBe(401)
+    await expect(page.getByTestId('message')).toHaveCount(2)
+    await expect(page.getByText('Alex · MOCK · EN', { exact: true })).toBeVisible()
+    expect(calls).toBe(0)
+    await page.getByRole('checkbox').click()
+    await expect(page.getByRole('button', { name: 'Відповідь', exact: true })).toBeVisible()
+    const send = async (text: string) => {
+      await page.getByRole('textbox', { name: 'Повідомлення' }).fill(text)
+      await page.getByRole('button', { name: 'Send', exact: true }).click()
+    }
+    await send('До суботи')
+    await page.getByRole('button', { name: 'Показати переклад' }).click()
+    await expect(page.getByText('See you on Saturday')).toBeVisible()
+    await page.getByRole('button', { name: 'Відповідь', exact: true }).click()
+    await expect(page.getByTestId('suggestion')).toHaveText('Можемо зустрітися біля метро.')
+    await send('Збій')
+    await expect(page.getByTestId('message').last()).toContainText('Помилка перекладу')
+    await page.getByRole('button', { name: 'Тема', exact: true }).click()
+    await expect(page.getByRole('alert')).toContainText('Не вдалося')
+    expect(calls).toBe(4)
+    let createdAgain = false
+    page.on('request', r => { if (r.url().endsWith('/api/rooms')) createdAgain = true })
+    await page.reload()
+    await expect(page.getByTestId('message')).toHaveCount(4)
+    expect(createdAgain).toBe(false)
+    expect(calls).toBe(4)
+    expect(await page.evaluate(() => sessionStorage.getItem('capture'))).toBeNull()
+    await page.getByRole('button', { name: 'Завершити демо' }).click()
+    await expect(page.getByTestId('message')).toHaveCount(0)
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Почати демо' })).toBeVisible()
+  }
+  finally {
+    fake.closeAllConnections()
+    fake.close()
+  }
+})
