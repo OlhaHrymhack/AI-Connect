@@ -345,10 +345,21 @@
       "commit": "8f56a9699afbb86bb87b0a845fb49b07bc84ec50"
     },
     "T-028": {
-      "status": "READY",
+      "status": "BLOCKED",
       "attempts": 0,
-      "evidence": [],
-      "updatedAt": "2026-12-17T19:16:35.175Z"
+      "evidence": [
+        ".factory/evidence/tasks/T-028-verify-20261217T192921329Z-0ee60e.json",
+        ".factory/evidence/reviews/T-028-review-20261217T193035675Z-281c90.json",
+        ".factory/evidence/tasks/T-028-verify-20261217T193147469Z-b90ec8.json",
+        ".factory/evidence/reviews/T-028-review-20261217T193213419Z-0c70ed.json"
+      ],
+      "updatedAt": "2026-12-17T19:34:01.657Z",
+      "taskHash": "4c7def1245bc803a",
+      "minRisk": "BALANCED",
+      "baseRevision": "75a2fbb96a384170befe7e31e105e3027d708741",
+      "nextAction": "replan",
+      "blocker": "QA потребує браузера (Chromium не запускається в sandbox). Рішення власниці 2026-12-17: T-028 прийнята нею за e2e 53/53 поза sandbox; QA PASS для поточного хешу відсутній",
+      "blockedHash": "4c7def1245bc803a"
     },
     "T-029": {
       "status": "DONE",
@@ -385,7 +396,7 @@
       "updatedAt": "2026-12-17T18:55:00.925Z"
     }
   },
-  "updatedAt": "2026-12-17T19:24:01.786Z",
-  "lastResult": "T-030: DONE",
+  "updatedAt": "2026-12-17T19:34:01.657Z",
+  "lastResult": "T-028: review PASS",
   "lastHandoff": "handoffs/T-030"
 }

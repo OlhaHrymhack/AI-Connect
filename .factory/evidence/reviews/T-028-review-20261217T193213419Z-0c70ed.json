@@ -1,0 +1,30 @@
+{
+  "runId": "20261217T193213419Z-0c70ed",
+  "id": "T-028",
+  "gate": "review",
+  "timestamp": "2026-12-17T19:32:13.419Z",
+  "sourceHash": "2fca75a1ff86418f",
+  "configHash": "e159317eec9db477",
+  "revision": "75a2fbb96a384170befe7e31e105e3027d708741",
+  "result": "PASS",
+  "taskHash": "4c7def1245bc803a",
+  "report": {
+    "taskId": "T-028",
+    "sourceHash": "2fca75a1ff86418f",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "LOW",
+        "file": "tests/e2e/security.spec.ts:90",
+        "explanation": "Перевірка aiRows.length > 0 слабка щодо точної кількості записів ai.request; рівність була б крихкою через можливі retry чи breaker.",
+        "fix": "Залишити як є або перевірити нижню межу 1 і верхню 2."
+      },
+      {
+        "severity": "LOW",
+        "file": "tests/e2e/security.spec.ts:81",
+        "explanation": "Змінений тест потребує повторного прогону власницею в справжньому Chromium (sandbox його не запускає).",
+        "fix": "Запустити pnpm run e2e і підтвердити результат."
+      }
+    ]
+  }
+}
