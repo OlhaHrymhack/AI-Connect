@@ -1,0 +1,42 @@
+{
+  "runId": "20261216T164555326Z-cfa28e",
+  "id": "T-003",
+  "gate": "review",
+  "timestamp": "2026-12-16T16:45:55.326Z",
+  "sourceHash": "06c6ed95c7fa11b5",
+  "configHash": "4d941f88662b099f",
+  "revision": "03e4496743a0f06d19e81647b6f4c0ed662eb25d",
+  "result": "PASS",
+  "taskHash": "7be96f1bdb26a197",
+  "report": {
+    "taskId": "T-003",
+    "sourceHash": "06c6ed95c7fa11b5",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "LOW",
+        "file": "server/plugins/websocket.ts:37",
+        "explanation": "The terminate grace applies only to closes that realtime initiates. On a protocol error or a frame over maxPayload, the error hook drops the session but the ws library keeps the TCP socket until its own close timeout (about 30 s) if the peer does not finish closing. That socket is no longer counted by the pending cap.",
+        "fix": "In the error hook, also schedule peer.terminate() after CLOSE_GRACE_MS."
+      },
+      {
+        "severity": "LOW",
+        "file": "server/plugins/websocket.ts:21",
+        "explanation": "There is no heartbeat and no send-buffer ceiling. A half-open connection (network loss without FIN) keeps the participant online, and the peer gets no room:participant-left until a reconnect replaces the socket or the room expires. Ping frames are answered by ws and are not counted in the event budget, so a peer that never reads can grow the server's send buffer.",
+        "fix": "As a follow-up (for example in T-004 or T-006), add a periodic ping with terminate on a missed pong, and terminate sockets whose bufferedAmount passes a fixed limit."
+      },
+      {
+        "severity": "LOW",
+        "file": "docs/TASKS.md:299",
+        "explanation": "The handoff defers the per-IP pending-socket limit to T-007, but T-007 scope and acceptance criteria mention only the proxy IP header for rate limits, not the WebSocket pending cap. The accepted risk can be lost.",
+        "fix": "Through the factory's task-manager flow, with owner approval if required, record the per-IP pending WebSocket limit as an item of T-007."
+      },
+      {
+        "severity": "LOW",
+        "file": "tests/e2e/ws.spec.ts:73",
+        "explanation": "No test covers the forced terminate after the close grace, or a valid-Origin socket that sends nothing being closed with 4001 through the real transport. Both depend on plugin wiring that the unit tests do not exercise.",
+        "fix": "Add an e2e case that upgrades with a raw client, sends nothing, ignores the close frame, and expects the TCP socket to end after about 6 s."
+      }
+    ]
+  }
+}

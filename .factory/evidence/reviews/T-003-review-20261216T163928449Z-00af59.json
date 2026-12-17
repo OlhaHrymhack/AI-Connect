@@ -1,0 +1,54 @@
+{
+  "runId": "20261216T163928449Z-00af59",
+  "id": "T-003",
+  "gate": "review",
+  "timestamp": "2026-12-16T16:39:28.449Z",
+  "sourceHash": "856029e3ca7ca74d",
+  "configHash": "4d941f88662b099f",
+  "revision": "03e4496743a0f06d19e81647b6f4c0ed662eb25d",
+  "result": "FAIL",
+  "taskHash": "7be96f1bdb26a197",
+  "report": {
+    "taskId": "T-003",
+    "sourceHash": "856029e3ca7ca74d",
+    "verdict": "FAIL",
+    "findings": [
+      {
+        "severity": "HIGH",
+        "file": "server/routes/ws.ts:13",
+        "explanation": "With nitro.experimental.websocket enabled, upgrades on any path other than /ws are accepted. h3 resolves those paths to hooks {}, so crossws completes the handshake. These sockets skip the Origin check, 5 s auth timeout, event limit and the 64 KB frame limit (ws default maxPayload is 100 MiB), and are never closed. An unauthenticated client can exhaust the memory of the single process and lose all in-memory rooms. Found by static reading of the built nitro.mjs and crossws 0.3.5, not reproduced at runtime.",
+        "fix": "Refuse upgrades for every path except /ws and cap maxPayload at server level. One candidate, to be verified: a Nitro plugin that sets nitroApp.h3App.options.websocket = { serverOptions: { maxPayload: LIMITS.maxFrameBytes }, hooks: { upgrade } }, where upgrade returns 403 for a pathname other than /ws. h3 spreads these options into the crossws node adapter, which may also make the private _maxPayload override unnecessary. Add an e2e assertion that an upgrade on another path (for example / and /api/health) does not return 101."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": "server/services/realtime.ts:130",
+        "explanation": "There is no cap on concurrent or unauthenticated connections. The Origin header is trivial to forge outside a browser. Each unauthenticated socket lasts 5 s, or about 35 s if the client ignores the close frame. inRoom() also scans every session, including unauthenticated ones, on each broadcast and view().",
+        "fix": "Limit unauthenticated sockets globally and, if the proxy IP is trustworthy, per IP. Terminate rather than wait for the close handshake on auth failure, and index authenticated sessions by roomId. If deferred, record it as an accepted risk."
+      },
+      {
+        "severity": "LOW",
+        "file": "server/routes/ws.ts:10",
+        "explanation": "limitFrame fails open: if the private crossws/ws internals change, no limit is applied and only the e2e test would reveal it.",
+        "fix": "If the override stays, close the peer (or log an error) when _receiver is not found, and pin the crossws version."
+      },
+      {
+        "severity": "LOW",
+        "file": "server/services/realtime.ts:65",
+        "explanation": "An auth sent for an expired room closes with 4001, not 4004, because store.authenticate cannot tell an expired room from a bad token. A client reconnecting after the TTL is told its authentication failed.",
+        "fix": "If store.get(event.roomId) is undefined and the client should show 'expired', close with 4004, or document that 4001 is intended for unknown or expired rooms."
+      },
+      {
+        "severity": "LOW",
+        "file": "server/services/realtime.ts:141",
+        "explanation": "The event limit is per connection, so a token holder can reset it by reconnecting. Each reconnect also sends participant-left and participant-joined to the peer and the up to 100 message history to the caller, with no bound.",
+        "fix": "Key the limiter by participantId after authentication, and rate-limit successful auths per participant."
+      },
+      {
+        "severity": "LOW",
+        "file": "server/services/realtime.ts:84",
+        "explanation": "Deduplication only covers the retained 100 messages, so a retry of an evicted clientMessageId creates a second message. This is unlikely in practice.",
+        "fix": "Accept and document it, or keep a bounded set of seen clientMessageIds per participant."
+      }
+    ]
+  }
+}

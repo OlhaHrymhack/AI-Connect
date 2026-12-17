@@ -1,0 +1,31 @@
+name: deploy
+# Manual: needs committed final QA evidence for the release.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release id (needs committed final QA evidence)
+        required: true
+permissions:
+  contents: read
+concurrency: deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      RELEASE_ID: ${{ inputs.release }}
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node .factory/scripts/verify.mjs release "$RELEASE_ID"
+      - run: node .factory/scripts/verify.mjs deploy "$RELEASE_ID"

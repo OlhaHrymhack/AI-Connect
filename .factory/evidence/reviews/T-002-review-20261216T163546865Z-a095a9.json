@@ -1,0 +1,30 @@
+{
+  "runId": "20261216T163546865Z-a095a9",
+  "id": "T-002",
+  "gate": "review",
+  "timestamp": "2026-12-16T16:35:46.865Z",
+  "sourceHash": "5c955b1f4f37c721",
+  "configHash": "4d941f88662b099f",
+  "revision": "59d5875f31943a2109b856690d10ec90e6d50b92",
+  "result": "PASS",
+  "taskHash": "db29e89ba216ce9d",
+  "report": {
+    "taskId": "T-002",
+    "sourceHash": "5c955b1f4f37c721",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "LOW",
+        "file": "src/features/room-entry/EntryForm.vue:32",
+        "explanation": "The inputs stay editable before hydration, and v-model resets them to the initial value when Vue mounts. On a slow connection a typed name or ticked consent can be cleared (consent falls back to off, the safe direction). The e2e guest and third-person steps fill right after goto, so this could also cause flakiness (not observed). This predates the fix.",
+        "fix": "Disable the fields until mounted as well, for example by wrapping them in a fieldset with :disabled=\"!mounted\"."
+      },
+      {
+        "severity": "LOW",
+        "file": "tests/e2e/rooms.spec.ts:40",
+        "explanation": "Two gaps from the earlier test finding remain and are not listed in the handoff: no test asserts that checked consent reaches the server, or that the join route rejects a foreign Origin over HTTP.",
+        "fix": "Add both assertions, or record them in docs/handoffs/T-002.md."
+      }
+    ]
+  }
+}

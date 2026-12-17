@@ -1,0 +1,56 @@
+{
+  "runId": "20261217T104054815Z-ef19ea",
+  "id": "T-011",
+  "gate": "qa",
+  "timestamp": "2026-12-17T10:40:54.815Z",
+  "sourceHash": "989e3408435f8a0d",
+  "configHash": "4d941f88662b099f",
+  "revision": "b30894662633910adcc0a5f4e2963fdb7ad8c816",
+  "result": "PASS",
+  "taskHash": "94a6ea484f3cac49",
+  "report": {
+    "taskId": "T-011",
+    "sourceHash": "989e3408435f8a0d",
+    "verdict": "PASS",
+    "environment": "Independent assessment of parent-run production Chromium suite at 2026-12-17T10:37:12Z (28 passed, no skips, retries or errors), local fake AI, both screenshots and verified Vitest assertions. Separate rerun marker reports failed with no failed test IDs, excluded from this assessment. No independent browser launch, console or accessibility audit.",
+    "scenarios": [
+      {
+        "name": "T-008 translation",
+        "expected": "Preserve originals and authorize retry",
+        "actual": "Pending original remained, English and Ukrainian translations rendered, failed call retried, reload preserved output, unauthorized and cross-room calls refused",
+        "result": "PASS"
+      },
+      {
+        "name": "T-009 Copilot",
+        "expected": "Consent, abort and explicit draft insertion",
+        "actual": "Missing consent rejected, stream cancellation reached provider and incremented cancellation count, retry produced an editable draft only on request",
+        "result": "PASS"
+      },
+      {
+        "name": "T-010 demo",
+        "expected": "Single-tab authenticated demo without capture",
+        "actual": "Mock peer labeled, join refused, no capture, reload retained four messages without extra requests, ending cleared demo",
+        "result": "PASS"
+      },
+      {
+        "name": "T-011 live totals and responsive panel",
+        "expected": "Usage and cost match provider at 375 and 1280 px",
+        "actual": "Both screenshots show 2 requests, 31 input and 12 output tokens, $0.000110, 7 ms latency and TTFT. No horizontal overflow. Two later failures gave 2 errors and N/A cost, reload showed 4 requests",
+        "result": "PASS"
+      },
+      {
+        "name": "T-011 isolation and rates",
+        "expected": "Room-only metrics and no unpriced estimate",
+        "actual": "Verified tests check zero cross-room broadcasts, independent counters and null cost for missing rates or usage. Browser cancellation count checked separately from missing-usage cost",
+        "result": "PASS"
+      }
+    ],
+    "defects": [],
+    "artifacts": [
+      ".factory/tmp/T-011-browser/e2e.json",
+      ".factory/tmp/T-011-browser/ai-375.png",
+      ".factory/tmp/T-011-browser/ai-1280.png",
+      ".factory/evidence/tasks/T-011-verify-20261217T103700099Z-62780d.json"
+    ]
+  }
+}

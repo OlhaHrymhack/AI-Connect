@@ -1,0 +1,30 @@
+{
+  "runId": "20261217T095838746Z-bd87a3",
+  "id": "T-007",
+  "gate": "review",
+  "timestamp": "2026-12-17T09:58:38.746Z",
+  "sourceHash": "65e851a8126f7bec",
+  "configHash": "4d941f88662b099f",
+  "revision": "8995972c9ba233c13bdc1ac34a4c3e438e08df8b",
+  "result": "FAIL",
+  "taskHash": "6c67fec9710d007f",
+  "report": {
+    "taskId": "T-007",
+    "sourceHash": "65e851a8126f7bec",
+    "verdict": "FAIL",
+    "findings": [
+      {
+        "severity": "HIGH",
+        "file": "scripts/deploy.mjs:30",
+        "explanation": "Rollback ignores the deployment returned by Render and immediately accepts the old healthy SHA. If the new build is still pending when healthcheck times out, the previous SHA can already be serving traffic. The script then reports rollback success and clears its recovery record before Render has confirmed the rollback. Render documents this endpoint as a trigger at https://api-docs.render.com/reference/rollback-deploy.",
+        "fix": "Capture the rollback deploy ID, poll its status with a bounded deadline, and require that deployment to be live with the expected commit before checking health and clearing the record. Add a fake-API case where the old SHA is healthy but rollback is pending or fails."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": "scripts/smoke.mjs:15",
+        "explanation": "Only navigation has an explicit timeout. This script runs outside the Playwright test runner, so locator fill and click can wait indefinitely if an HTTPS endpoint serves an error page or the app fails to hydrate. The standalone smoke command may never return the required nonzero exit code.",
+        "fix": "Set bounded default action and navigation timeouts on every page and test the standalone smoke command against a reachable page missing the expected form."
+      }
+    ]
+  }
+}

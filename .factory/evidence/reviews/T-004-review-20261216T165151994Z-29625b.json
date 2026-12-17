@@ -1,0 +1,72 @@
+{
+  "runId": "20261216T165151994Z-29625b",
+  "id": "T-004",
+  "gate": "review",
+  "timestamp": "2026-12-16T16:51:51.994Z",
+  "sourceHash": "46662142d236c31c",
+  "configHash": "4d941f88662b099f",
+  "revision": "374f8890dcd91f4ba707fa16009344fa9fd0395f",
+  "result": "FAIL",
+  "taskHash": "710ef10da5a7f256",
+  "report": {
+    "taskId": "T-004",
+    "sourceHash": "46662142d236c31c",
+    "verdict": "FAIL",
+    "findings": [
+      {
+        "severity": "HIGH",
+        "file": "src/features/messaging/useRoomSocket.ts:12",
+        "explanation": "onOnline calls socket.retry() when phase is 'offline' or 'reconnecting', and retry() resets attempts to 0. After the 10 attempts are exhausted the client reconnects automatically on a browser 'online' event, contrary to the acceptance criterion (at most 10 attempts, then only by button). Repeated online events during 'reconnecting' also reset the budget, so it is not bounded.",
+        "fix": "Never auto-retry from 'offline'. For 'reconnecting', add a socket method such as resume() that connects immediately without resetting attempts and only when a retry timer is pending. Keep retry() for the button. Add a test for online after exhaustion and online during backoff."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": "src/entities/room/model.ts:4",
+        "explanation": "The entities layer imports the Phase type from features/messaging/socket. This reverses the required FSD direction (pages, widgets, features, entities, shared) in ARCHITECTURE section 2 and the task's implementation constraint. It is type-only, so there is no runtime effect.",
+        "fix": "Declare the connection phase type in entities/room (or shared) and have socket.ts import it from there."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": "src/widgets/chat/ChatPanel.vue:13",
+        "explanation": "Autoscroll watches messages.length + pending.length. Once the room holds 100 messages, each new message is a push plus a shift, so the sum does not change and incoming messages are no longer scrolled into view.",
+        "fix": "Watch the last message id together with pending.length, e.g. () => `${props.state.messages.at(-1)?.id}:${props.state.pending.length}`."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": "src/widgets/room/RoomView.vue:59",
+        "explanation": "The consent checkbox toggles in the DOM immediately, but the server may not apply the change (rate limited, or the socket is closing and the frame is silently dropped while send() returns true). Vue does not re-patch an unchanged :checked binding, so after a reconnect the box can show unchecked while the server and the ON/OFF label say consent is still on. This matters for consent revocation.",
+        "fix": "Force the DOM back into line with server state: reset target.checked after a tick if no room:consent-updated arrived, or re-key the input on each room:joined and error. Keep the e2e check/uncheck behaviour working."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": "src/entities/room/model.ts:58",
+        "explanation": "After a RATE_LIMITED error the dropped message stays as 'sending' until a reconnect, which may not happen for the rest of the room's life (the handoff notes this). state.notice is also cleared only on room:joined, so the error text stays on screen indefinitely.",
+        "fix": "Re-send pending items after a delay (the server dedupes by clientMessageId) or mark them failed with a resend action. Clear the notice on the next successful chat:message or after a timeout."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": "src/features/messaging/useRoomSocket.ts:24",
+        "explanation": "The outbox re-send after reconnect and the offline/online listeners have no test. The unit tests cover only the socket and the pure model, and the e2e network test sends its message after recovery, so removing the re-send loop would not fail any test.",
+        "fix": "Add a test that sends while disconnected or before the echo, reconnects, and asserts exactly one re-send and one rendered message. Also cover listener removal on unmount."
+      },
+      {
+        "severity": "LOW",
+        "file": "src/features/messaging/socket.ts:16",
+        "explanation": "The server also closes 4001 on the 5 s auth timeout. On a very slow link the user sees an invalid session, and 'Увійти знову' clears a still-valid token. Because the slot stays taken, rejoining can then return ROOM_FULL.",
+        "fix": "Clear the stored access only after a new join succeeds, or also offer a plain retry with the existing token."
+      },
+      {
+        "severity": "LOW",
+        "file": "docs/ARCHITECTURE.md:51",
+        "explanation": "Contract section 4 does not list the new ping/pong events, the 90 s idle close, or code 1013.",
+        "fix": "Record them through the owner-approved documentation process."
+      },
+      {
+        "severity": "LOW",
+        "file": "playwright.config.ts:6",
+        "explanation": "chat.spec.ts creates exactly 5 rooms, which equals the per-IP limit of its server. A sixth test, a retry or --repeat-each will fail with rate limiting.",
+        "fix": "Share a room across related tests, or note the ceiling in the spec file."
+      }
+    ]
+  }
+}

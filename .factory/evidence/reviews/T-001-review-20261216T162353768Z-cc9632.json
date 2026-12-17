@@ -1,0 +1,66 @@
+{
+  "runId": "20261216T162353768Z-cc9632",
+  "id": "T-001",
+  "gate": "review",
+  "timestamp": "2026-12-16T16:23:53.768Z",
+  "sourceHash": "5e82a02782f38c3d",
+  "configHash": "4d941f88662b099f",
+  "revision": "d4f2b1f7839b502956d655032dc56422cda3e042",
+  "result": "FAIL",
+  "taskHash": "ffcf887184ef2302",
+  "report": {
+    "taskId": "T-001",
+    "sourceHash": "5e82a02782f38c3d",
+    "verdict": "FAIL",
+    "findings": [
+      {
+        "severity": "HIGH",
+        "file": "tests/e2e/smoke.spec.ts:3",
+        "explanation": "Acceptance criterion not demonstrated: `pnpm run e2e` must exit 0. The smoke test failed at browser launch (mach port permission in the sandbox), and the T-001 verify evidence contains no e2e run. The spike results (Origin filtering, SSE close) are only reported as a manual run. This is an environment limitation; I found no code defect that would make the test fail.",
+        "fix": "No code change needed. Run `pnpm run e2e` outside the agent sandbox (or in CI), record the exit code and output as evidence or in the handoff, then re-review."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": "tsconfig.json:3",
+        "explanation": "`typecheck` does not cover tests/unit, tests/e2e, tests/env.ts, tests/setup.ts, playwright.config.ts or vitest.config.ts. The generated tsconfigs include only tests/nuxt and nuxt.config.*. Type errors in the tests, including all future unit and integration tests, pass the gate under an apparently strict setup.",
+        "fix": "Add a tsconfig for tests and tool configs (strict, Node types) and include it in the typecheck script."
+      },
+      {
+        "severity": "LOW",
+        "file": "package.json:16",
+        "explanation": "The spike build `nuxt build tests/fixtures/spike` lacks `--dotenv`, unlike the other Nuxt commands. It defaults to looking for a dotenv file in the fixture directory. None exists now, but one placed there would be read, against the rule that verification commands never read .env.",
+        "fix": "Pass `--dotenv` pointing at an example file that resolves from the fixture directory, or otherwise disable dotenv loading for this build."
+      },
+      {
+        "severity": "LOW",
+        "file": "scripts/check-secrets.mjs:23",
+        "explanation": "If .output/public does not exist, `security` passes without scanning the client bundle and says nothing. The unit tests cover only a key in an unignored file, not the .output/public scan or the unignored env-file branch.",
+        "fix": "Print or fail when .output/public is missing, and add negative tests for both untested branches."
+      },
+      {
+        "severity": "LOW",
+        "file": "package.json:7",
+        "explanation": "`engines.node` is `>=22`, but pnpm 11 (and likely some of the pinned tools) needs a later 22.x minor, so early Node 22 releases satisfy the declaration and still fail.",
+        "fix": "Tighten to the highest minimum required by the toolchain, for example `>=22.13`, after checking the packages' engines fields."
+      },
+      {
+        "severity": "LOW",
+        "file": "pnpm-workspace.yaml:9",
+        "explanation": "Versions differ from docs/project.md (pnpm 11 vs 10, pinia 4 vs ^3, @pinia/nuxt 1 vs ^0.11, eslint 10 vs ^9, vitest 5 vs ^3), and a global tar 8 override forces a major version onto a transitive dependency. The task requires version changes to be recorded in the handoff, and docs/now.md shows none yet.",
+        "fix": "Record the chosen versions and the reason for the tar override in the handoff, and update the stack table in project.md."
+      },
+      {
+        "severity": "LOW",
+        "file": ".gitignore:12",
+        "explanation": "Some artifacts of the new packages are not ignored: `.data/`, `.nitro/` (Nuxt/Nitro) and `blob-report/` (Playwright).",
+        "fix": "Add these entries."
+      },
+      {
+        "severity": "LOW",
+        "file": "playwright.config.ts:7",
+        "explanation": "`forbidOnly` is not set, so a committed `test.only` would silently skip the other e2e tests in CI.",
+        "fix": "Add `forbidOnly: !!process.env.CI`."
+      }
+    ]
+  }
+}

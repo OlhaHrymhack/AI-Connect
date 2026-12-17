@@ -1,0 +1,36 @@
+{
+  "runId": "20261216T165739277Z-2947cb",
+  "id": "T-004",
+  "gate": "review",
+  "timestamp": "2026-12-16T16:57:39.277Z",
+  "sourceHash": "b562e9dc69cacb03",
+  "configHash": "4d941f88662b099f",
+  "revision": "374f8890dcd91f4ba707fa16009344fa9fd0395f",
+  "result": "PASS",
+  "taskHash": "710ef10da5a7f256",
+  "report": {
+    "taskId": "T-004",
+    "sourceHash": "b562e9dc69cacb03",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "file": "server/services/realtime.ts:89",
+        "explanation": "Deduplication searches only the last 100 messages. If a message is delivered but its echo is lost, and the peer sends 100 more messages before the sender reconnects, the controller replays the pending message as a new delivery. The peer sees the same message twice with different IDs.",
+        "fix": "Keep a separate bounded record of processed clientMessageIds per participant for the retry lifetime, acknowledge already-processed messages without rebroadcasting them, and test reconnect after history eviction."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": "src/widgets/room/RoomView.vue:46",
+        "explanation": "A valid 40-character unbroken peer name can make the status panel wider than the 375px viewport. The name has no wrapping rule, and the mobile grid uses an auto-sized column. The viewport test uses short names only.",
+        "fix": "Use min-w-0 on the panel and wrap-anywhere on peer names in the status panel and chat headers. Exercise a 40-character wide name in the existing responsive test."
+      },
+      {
+        "severity": "LOW",
+        "file": "tests/e2e/chat.spec.ts:4",
+        "explanation": "The pair helper creates two browser contexts per test without closing them. With a worker-scoped browser, earlier rooms and heartbeat timers can remain active for subsequent tests.",
+        "fix": "Close both contexts in a fixture teardown or afterEach hook, including when assertions fail."
+      }
+    ]
+  }
+}

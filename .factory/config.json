@@ -1,0 +1,48 @@
+{
+  "factoryVersion": "1.0.0",
+  "executionMode": "autonomous",
+  "model": "sonnet",
+  "retryLimit": 2,
+  "commandTimeoutMs": 300000,
+  "maxAgentRunsPerTask": 4,
+  "riskPolicies": {
+    "FAST": { "checks": ["lint"], "review": false, "qa": false },
+    "BALANCED": { "checks": ["typecheck", "lint", "test"], "review": true, "qa": false },
+    "STRONG": { "checks": ["typecheck", "lint", "test", "build", "security"], "review": true, "qa": false }
+  },
+  "releaseChecks": ["typecheck", "lint", "test", "build", "security", "e2e"],
+  "commands": {
+    "selftest": "node --test .factory/tests/*.test.mjs",
+    "typecheck": "pnpm run typecheck",
+    "lint": "pnpm run lint",
+    "test": "pnpm run test",
+    "build": "pnpm run build",
+    "security": "pnpm run security",
+    "e2e": "pnpm run e2e"
+  },
+  "deployment": {
+    "target": "render",
+    "url": null,
+    "deploy": "node scripts/deploy.mjs deploy",
+    "healthcheck": "node scripts/healthcheck.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "rollback": "node scripts/deploy.mjs rollback"
+  },
+  "approvalPolicy": {
+    "once": ["scope", "architecture", "backlog", "deployment target", "branch policy", "budget", "external permissions"],
+    "again": ["requirement change", "architecture change", "factory rules", "budget overrun", "new permissions", "destructive operation", "missing credentials"]
+  },
+  "branchPolicy": { "autoPush": false, "autoMerge": false },
+  "evidencePolicy": { "appendOnly": true, "staleOn": ["source", "config", "task definition"] },
+  "protectedPaths": [
+    "CLAUDE.md",
+    ".claude/settings.json",
+    ".claude/agents",
+    ".claude/skills",
+    ".claude/hooks",
+    ".factory/config.json",
+    ".factory/scripts",
+    ".github/workflows",
+    "docs/SPEC.md"
+  ]
+}

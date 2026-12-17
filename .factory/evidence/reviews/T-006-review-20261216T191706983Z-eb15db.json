@@ -1,0 +1,24 @@
+{
+  "runId": "20261216T191706983Z-eb15db",
+  "id": "T-006",
+  "gate": "review",
+  "timestamp": "2026-12-16T19:17:06.983Z",
+  "sourceHash": "b392940086caed07",
+  "configHash": "4d941f88662b099f",
+  "revision": "66cba961866e53dc4742fe1bbcd37fa0db93ed84",
+  "result": "PASS",
+  "taskHash": "c2a92667995cbd67",
+  "report": {
+    "taskId": "T-006",
+    "sourceHash": "b392940086caed07",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "file": "src/features/call/useWebRtc.ts:40",
+        "explanation": "Retry after a 4001 auth timeout and Rejoin after End reacquire tracks with their default enabled state. A participant who muted or disabled their camera before the interruption can unexpectedly transmit audio or video when returning to the same room.",
+        "fix": "Keep the participant’s requested microphone and camera states separately from track availability for the lifetime of the room view. Apply those preferences to new tracks before attaching them to a peer. Exercise muted Rejoin and 4001 recovery in tests."
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "runId": "20261216T162833957Z-a071d5",
+  "id": "T-001",
+  "gate": "review",
+  "timestamp": "2026-12-16T16:28:33.957Z",
+  "sourceHash": "12e2ab93c7958800",
+  "configHash": "4d941f88662b099f",
+  "revision": "d4f2b1f7839b502956d655032dc56422cda3e042",
+  "result": "PASS",
+  "taskHash": "ffcf887184ef2302",
+  "report": {
+    "taskId": "T-001",
+    "sourceHash": "12e2ab93c7958800",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "file": "tests/unit/foundation.test.ts:62",
+        "explanation": "'scans the client bundle' does not test the .output/public walk. The temp repo has no .gitignore, so `git ls-files -co --exclude-standard` already lists .output/public/app.js. The test would still pass if walk('.output/public') were deleted from check-secrets.mjs, so an acceptance behaviour has no regression guard. The current code is correct.",
+        "fix": "In that test, write a .gitignore containing `.output/` into the temp repo before running the script, so only the walk can find the file."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": "docs/handoffs/T-001.md:8",
+        "explanation": "The first acceptance criterion, `pnpm install --frozen-lockfile` exits 0 on a clean checkout, has no recorded result in the verify evidence or the handoff. The handoff also says package installation can fail in the sandbox because of `.idea/`. No failure was observed; the criterion is simply not demonstrated.",
+        "fix": "Run the frozen install on a clean copy (outside the sandbox if needed) and record the exit code in the handoff, or confirm it on the first CI run."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": ".claude/settings.json:41",
+        "explanation": "Owner-accepted risk, not an agent change. `pnpm run e2e` runs outside the sandbox, and what it executes is defined by the e2e script in package.json, the Playwright config, the test files and the build tooling, all of which an agent can edit. An edited script or test would run without the filesystem denyRead/denyWrite and network limits. README.md:75 mentions only test code and build, not that the script itself can be redefined. The command is not in permissions.allow, so the normal permission prompt should still apply (not tested).",
+        "fix": "Owner's choice: keep the permission prompt (do not add the command to allow) and check the e2e script and test diff before approving a run, or protect package.json scripts and playwright.config.ts. At least state in README that the script contents are agent-editable."
+      },
+      {
+        "severity": "LOW",
+        "file": ".claude/settings.json:38",
+        "explanation": "excludedCommands applies to the Bash command the agent issues, not to child processes. `verify.mjs release` starts `pnpm run e2e` as a child of a sandboxed node process, so e2e in releaseChecks would probably still fail to start Chromium when an agent runs the release gate. This affects T-014, not T-001. Inferred from how the exclusion matches; not run.",
+        "fix": "Plan for the owner to run the release verification in her own terminal or in CI, and note this in the handoff or for T-014."
+      },
+      {
+        "severity": "LOW",
+        "file": "docs/project.md:26",
+        "explanation": "The command table is stale. typecheck now also runs `tsc -p tsconfig.tests.json`, and e2e builds the app and spike itself and starts no fake OpenAI server.",
+        "fix": "Update the script column for typecheck, build and e2e."
+      },
+      {
+        "severity": "LOW",
+        "file": "README.md:7",
+        "explanation": "README still says Node >= 22, while package.json requires >=22.13.",
+        "fix": "Change it to Node >= 22.13."
+      },
+      {
+        "severity": "LOW",
+        "file": "tsconfig.tests.json:12",
+        "explanation": "tests/fixtures/spike/**/*.ts is covered by neither this config nor the root Nuxt typecheck, so type errors in the spike pass the gate. eslint still covers these files.",
+        "fix": "Add a `nuxt typecheck tests/fixtures/spike` step (with the same --dotenv) or record the exclusion as intentional."
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "runId": "20261217T105330479Z-cc2b04",
+  "id": "T-013",
+  "gate": "review",
+  "timestamp": "2026-12-17T10:53:30.479Z",
+  "sourceHash": "2cf4955ece7583be",
+  "configHash": "4d941f88662b099f",
+  "revision": "02da95940c7d28b824bc261a11f9ef750c8eccee",
+  "result": "PASS",
+  "taskHash": "f57b6e3c201c7afa",
+  "report": {
+    "taskId": "T-013",
+    "sourceHash": "2cf4955ece7583be",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "LOW",
+        "file": "tests/evals/run.ts:6",
+        "explanation": "The keyword check cannot detect a contradictory translation. The cause of the earlier FAIL is inferred, because the model output is not printed.",
+        "fix": "After the rerun, if EN→UK fails again, temporarily print the output length or a redacted snippet to confirm the cause. Do not widen the regex further without seeing it."
+      }
+    ]
+  }
+}

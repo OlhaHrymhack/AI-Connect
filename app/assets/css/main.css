@@ -1,0 +1,52 @@
+@import "@fontsource/tektur/600.css";
+@import "@fontsource/ubuntu/400.css";
+@import "@fontsource/ubuntu/700.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "tailwindcss";
+
+@source "../../../src";
+
+/* Tokens from the Stitch designs in design/. */
+@theme {
+  --color-accent: #ec6f34;
+  --color-accent-soft: #ffb597;
+  --color-accent-deep: #3a1a0b;
+  --color-success: #34d399;
+  --color-danger: #ff5449;
+  --color-canvas: #080808;
+  --color-well: #050505;
+  --color-panel: #121212;
+  --color-line: #262626;
+  --color-ink: #f5f5f5;
+  --color-muted: #a3a3a3;
+  --font-display: "Tektur", sans-serif;
+  --font-body: "Ubuntu", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-body text-ink antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@layer components {
+  .label {
+    @apply font-mono text-xs uppercase tracking-wide text-muted;
+  }
+  .field {
+    @apply w-full rounded-sm border border-line bg-well px-4 py-3 text-sm text-ink placeholder:text-muted;
+  }
+  .choice {
+    @apply cursor-pointer rounded-sm border border-line bg-well px-3 py-2.5 font-mono text-xs uppercase text-muted aria-pressed:border-accent aria-pressed:bg-accent-deep aria-pressed:text-accent-soft;
+  }
+  .cta {
+    @apply w-full cursor-pointer rounded-xs bg-accent px-6 py-3.5 font-mono text-sm uppercase tracking-wider text-canvas hover:bg-accent-soft disabled:opacity-60;
+  }
+  .panel {
+    @apply rounded-md border border-line bg-panel p-6 md:p-8;
+  }
+}

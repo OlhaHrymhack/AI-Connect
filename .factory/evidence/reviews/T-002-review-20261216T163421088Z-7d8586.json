@@ -1,0 +1,66 @@
+{
+  "runId": "20261216T163421088Z-7d8586",
+  "id": "T-002",
+  "gate": "review",
+  "timestamp": "2026-12-16T16:34:21.088Z",
+  "sourceHash": "7318f77c388d2e79",
+  "configHash": "4d941f88662b099f",
+  "revision": "59d5875f31943a2109b856690d10ec90e6d50b92",
+  "result": "PASS",
+  "taskHash": "db29e89ba216ce9d",
+  "report": {
+    "taskId": "T-002",
+    "sourceHash": "7318f77c388d2e79",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "file": "src/features/room-entry/EntryForm.vue:26",
+        "explanation": "The page at / is server-rendered and the form has no method or pre-hydration guard. A click or Enter before hydration does a native GET submit to /?name=...&... . The typed name then lands in the URL, history and access logs, and no room is created. The e2e test clicks right after goto, so this is also a possible source of flakiness (not observed).",
+        "fix": "Keep the submit button disabled until onMounted, or render the form client-only. Alternatively set method=\"post\" so values never go into the URL."
+      },
+      {
+        "severity": "LOW",
+        "file": "server/services/rateLimit.ts:7",
+        "explanation": "Per-IP limits key on the full address. A client that rotates IPv6 addresses within a /64, or about 10 IPv4 addresses, can hold all 50 live rooms for 60 minutes and block room creation. The global cap is as specified; the keying makes it cheaper to exhaust.",
+        "fix": "When the proxy IP header is configured in T-007, key IPv6 addresses by their /64 prefix."
+      },
+      {
+        "severity": "LOW",
+        "file": "server/utils/request.ts:9",
+        "explanation": "The body is read in full before the Origin check and the rate limit. An oversized or slow body is drained until it ends or Node's request timeout fires. Memory stays bounded at 8 KB per request, but the connection is not cut early.",
+        "fix": "Check Origin first. Reject on a Content-Length above the limit, and stop reading once the cap is exceeded, taking care that the error response is still delivered."
+      },
+      {
+        "severity": "LOW",
+        "file": "src/entities/participant/session.ts:13",
+        "explanation": "loadAccess compares the server's expiresAt with the client clock. If the client clock runs ahead, a reload near the end of the room's life (or at any time, with more than an hour of skew) drops a valid token and shows the join form. Submitting it takes the second slot or returns ROOM_FULL.",
+        "fix": "Return the stored access and let the server decide expiry (401 or 4004 from T-003), or allow for clock skew."
+      },
+      {
+        "severity": "LOW",
+        "file": "src/entities/participant/session.ts:7",
+        "explanation": "saveAccess does not handle a sessionStorage exception (storage blocked or full). The room or slot is already taken on the server, the rejection is unhandled in the page, and the user sees no error.",
+        "fix": "Wrap the write in try/catch and show an error in the form."
+      },
+      {
+        "severity": "LOW",
+        "file": "shared/contracts/rest.ts:24",
+        "explanation": "The task scope names a guard for Origin and Bearer. Only the store-level authenticate() exists: there is no Authorization parsing and no UNAUTHORIZED code, and there is no server/utils/guard.ts as in ARCHITECTURE section 2. Nothing in T-002 needs Bearer, so no endpoint is exposed.",
+        "fix": "Add the Bearer guard, returning 401 for another room's token, with the first authenticated endpoint (T-008), or add it now with a unit test."
+      },
+      {
+        "severity": "LOW",
+        "file": "app/pages/room/[id].vue:24",
+        "explanation": "ARCHITECTURE section 2 says pages only compose widgets. The create and join flows and the blocked-state views live directly in the pages (also app/pages/index.vue:12).",
+        "fix": "Move them into features or widgets when the room page is built in T-004."
+      },
+      {
+        "severity": "LOW",
+        "file": "tests/e2e/rooms.spec.ts:16",
+        "explanation": "No test asserts that the token is in sessionStorage and absent from localStorage, that checked consent reaches the server, or that a foreign Origin is rejected on the join route over HTTP (join is covered at service level only).",
+        "fix": "Add these assertions to the existing e2e tests."
+      }
+    ]
+  }
+}

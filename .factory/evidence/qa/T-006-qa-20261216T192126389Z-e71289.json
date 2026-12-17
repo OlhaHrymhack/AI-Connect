@@ -1,0 +1,60 @@
+{
+  "runId": "20261216T192126389Z-e71289",
+  "id": "T-006",
+  "gate": "qa",
+  "timestamp": "2026-12-16T19:21:26.389Z",
+  "sourceHash": "35494125a7a2b40d",
+  "configHash": "4d941f88662b099f",
+  "revision": "66cba961866e53dc4742fe1bbcd37fa0db93ed84",
+  "result": "PASS",
+  "taskHash": "c2a92667995cbd67",
+  "report": {
+    "taskId": "T-006",
+    "sourceHash": "35494125a7a2b40d",
+    "verdict": "PASS",
+    "environment": "Reviewed Chromium Playwright run 2026-12-16T19:20:28Z, all 23 passed, assertions and screenshots. Independently reran 25 call and room unit tests, all passed. Owner confirmed physical camera, microphone and shutdown. Cross-network TURN deferred to T-014. No separate console capture or accessibility audit.",
+    "scenarios": [
+      {
+        "name": "Controls and reload",
+        "expected": "Track state follows buttons and media resumes after reload",
+        "actual": "Both senders toggled with aria-pressed. Remote audio/video packets and playback resumed after peer replacement.",
+        "result": "PASS"
+      },
+      {
+        "name": "End, rejoin and leave",
+        "expected": "Release tracks, peer, WS and timers; permit rejoin",
+        "actual": "End and navigation ended both tracks and closed peer and WS. Guest saw disconnection. Rejoin preserved mute. Unit tests verified idempotent cleanup, timers and late grants.",
+        "result": "PASS"
+      },
+      {
+        "name": "Denied permissions",
+        "expected": "Explain denial and retain receiving capability",
+        "actual": "Both roles received remote media without local capture. Host saw explanation, disabled microphone and manual playback fallback.",
+        "result": "PASS"
+      },
+      {
+        "name": "Failure and recovery",
+        "expected": "Video errors leave chat available and retry creates fresh peers",
+        "actual": "ICE failure preserved message delivery, retry restored both streams. Unit timeout fired at 15 seconds. Manual 4001 recovery restored tracks with camera preference retained.",
+        "result": "PASS"
+      },
+      {
+        "name": "Layout and privacy",
+        "expected": "Separate chat and video states, accessible controls, no media recording",
+        "actual": "375px and desktop screenshots showed distinct statuses and controls. Source inspection found no media recording or persistence path.",
+        "result": "PASS"
+      }
+    ],
+    "defects": [
+      {
+        "severity": "MEDIUM",
+        "explanation": "Two earlier full runs intermittently missed the host disconnected status after guest setOffline in chat.spec.ts. Eight isolated repeats and the latest full run passed per run history. Cause unresolved."
+      }
+    ],
+    "artifacts": [
+      "test-results/e2e.json",
+      "test-results/screens/controls-375.png",
+      "test-results/screens/controls-desktop.png"
+    ]
+  }
+}

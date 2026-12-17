@@ -1,0 +1,30 @@
+{
+  "runId": "20261217T105049481Z-fe3f81",
+  "id": "T-013",
+  "gate": "review",
+  "timestamp": "2026-12-17T10:50:49.481Z",
+  "sourceHash": "5be64835a01b44e8",
+  "configHash": "4d941f88662b099f",
+  "revision": "c1e1dadac4921d7172f5bff953b3fe8b59511213",
+  "result": "PASS",
+  "taskHash": "f57b6e3c201c7afa",
+  "report": {
+    "taskId": "T-013",
+    "sourceHash": "5be64835a01b44e8",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "LOW",
+        "file": "tests/evals/run.ts:80",
+        "explanation": "Regex-based quality checks can give false FAIL on valid paraphrases of the translation, tone and injection outputs.",
+        "fix": "If the live run fails on a correct translation, widen the regexes. Do not weaken the case itself."
+      },
+      {
+        "severity": "LOW",
+        "file": "docs/TASKS.md:530",
+        "explanation": "The live eval result is not yet recorded. The owner has to run it (ADR-011), and the task is not complete until that is done.",
+        "fix": "Owner runs `pnpm eval` and the PASS/FAIL and token lines are recorded."
+      }
+    ]
+  }
+}

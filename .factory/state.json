@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "approvedAt": "2026-12-16T16:26:36.993Z",
+  "activeTask": null,
+  "tasks": {
+    "T-001": {
+      "status": "DONE",
+      "attempts": 1,
+      "evidence": [
+        ".factory/evidence/tasks/T-001-verify-20261216T162146939Z-657820.json",
+        ".factory/evidence/reviews/T-001-review-20261216T162353768Z-cc9632.json",
+        ".factory/evidence/tasks/T-001-verify-20261216T162456202Z-2dd94f.json",
+        ".factory/evidence/tasks/T-001-verify-20261216T162729807Z-d25476.json",
+        ".factory/evidence/reviews/T-001-review-20261216T162833957Z-a071d5.json"
+      ],
+      "updatedAt": "2026-12-16T16:28:46.709Z",
+      "taskHash": "ffcf887184ef2302",
+      "minRisk": "STRONG",
+      "baseRevision": "d4f2b1f7839b502956d655032dc56422cda3e042",
+      "nextAction": null,
+      "commit": "63f6125ccd7ccbad4239cea65276c5de72183a98"
+    },
+    "T-002": {
+      "status": "DONE",
+      "attempts": 0,
+      "evidence": [
+        ".factory/evidence/tasks/T-002-verify-20261216T163254950Z-fc61ba.json",
+        ".factory/evidence/reviews/T-002-review-20261216T163421088Z-7d8586.json",
+        ".factory/evidence/tasks/T-002-verify-20261216T163518577Z-08fadd.json",
+        ".factory/evidence/reviews/T-002-review-20261216T163546865Z-a095a9.json"
+      ],
+      "updatedAt": "2026-12-16T16:35:51.812Z",
+      "taskHash": "db29e89ba216ce9d",
+      "minRisk": "STRONG",
+      "baseRevision": "59d5875f31943a2109b856690d10ec90e6d50b92",
+      "nextAction": null,
+      "commit": "9100b51a91c248461b044a9889fbf20a9cac5d7e"
+    },
+    "T-003": {
+      "status": "DONE",
+      "attempts": 2,
+      "evidence": [
+        ".factory/evidence/tasks/T-003-verify-20261216T163749107Z-b376f8.json",
+        ".factory/evidence/reviews/T-003-review-20261216T163928449Z-00af59.json",
+        ".factory/evidence/tasks/T-003-verify-20261216T164104262Z-070770.json",
+        ".factory/evidence/reviews/T-003-review-20261216T164224134Z-7ec63e.json",
+        ".factory/evidence/tasks/T-003-verify-20261216T164425656Z-6e3e4c.json",
+        ".factory/evidence/reviews/T-003-review-20261216T164555326Z-cfa28e.json"
+      ],
+      "updatedAt": "2026-12-16T16:46:02.219Z",
+      "taskHash": "7be96f1bdb26a197",
+      "minRisk": "STRONG",
+      "baseRevision": "03e4496743a0f06d19e81647b6f4c0ed662eb25d",
+      "nextAction": null,
+      "commit": "9026f635fd74b5c7ac864a4a4296bc4de4a5ae4c"
+    },
+    "T-004": {
+      "status": "DONE",
+      "attempts": 1,
+      "evidence": [
+        ".factory/evidence/tasks/T-004-verify-20261216T165020832Z-ce3086.json",
+        ".factory/evidence/reviews/T-004-review-20261216T165151994Z-29625b.json",
+        ".factory/evidence/tasks/T-004-verify-20261216T165312490Z-752a43.json",
+        ".factory/evidence/reviews/T-004-review-20261216T165739277Z-2947cb.json",
+        ".factory/evidence/tasks/T-004-verify-20261216T170332939Z-c64796.json",
+        ".factory/evidence/reviews/T-004-review-20261216T170358732Z-fcb598.json",
+        ".factory/evidence/qa/T-004-qa-20261216T170738149Z-a9734b.json"
+      ],
+      "updatedAt": "2026-12-16T17:08:45.527Z",
+      "taskHash": "710ef10da5a7f256",
+      "minRisk": "STRONG",
+      "baseRevision": "374f8890dcd91f4ba707fa16009344fa9fd0395f",
+      "nextAction": null,
+      "commit": "baec33fb1479ce5a82dee8fc8da94730fd886d15"
+    },
+    "T-005": {
+      "status": "DONE",
+      "attempts": 0,
+      "evidence": [
+        ".factory/evidence/tasks/T-005-verify-20261216T173151630Z-bf2850.json",
+        ".factory/evidence/reviews/T-005-review-20261216T173245418Z-237f07.json"
+      ],
+      "updatedAt": "2026-12-16T17:34:37.880Z",
+      "taskHash": "6ad033f1d2958374",
+      "minRisk": "STRONG",
+      "baseRevision": "7346ed7ccd97a8e055caec1ae5f3fc76381f2b6d",
+      "nextAction": null,
+      "commit": "b8e27aa7eded786df348d137951a0ebc560b17a3"
+    },
+    "T-006": {
+      "status": "DONE",
+      "attempts": 0,
+      "evidence": [
+        ".factory/evidence/tasks/T-006-verify-20261216T191152504Z-62a90e.json",
+        ".factory/evidence/reviews/T-006-review-20261216T191706983Z-eb15db.json",
+        ".factory/evidence/tasks/T-006-verify-20261216T191858790Z-284e3b.json",
+        ".factory/evidence/reviews/T-006-review-20261216T191930711Z-250caa.json",
+        ".factory/evidence/qa/T-006-qa-20261216T192126389Z-e71289.json"
+      ],
+      "updatedAt": "2026-12-16T19:44:53.636Z",
+      "taskHash": "c2a92667995cbd67",
+      "minRisk": "STRONG",
+      "baseRevision": "66cba961866e53dc4742fe1bbcd37fa0db93ed84",
+      "nextAction": null,
+      "commit": "be7d5ad90f01e6b4257d07e847152ec0ce71289e"
+    },
+    "T-007": {
+      "status": "BLOCKED",
+      "attempts": 1,
+      "evidence": [
+        ".factory/evidence/tasks/T-007-verify-20261217T095737739Z-862235.json",
+        ".factory/evidence/reviews/T-007-review-20261217T095838746Z-bd87a3.json",
+        ".factory/evidence/tasks/T-007-verify-20261217T095931882Z-328516.json",
+        ".factory/evidence/reviews/T-007-review-20261217T095954255Z-0ed046.json"
+      ],
+      "updatedAt": "2026-12-17T10:00:11.865Z",
+      "taskHash": "6c67fec9710d007f",
+      "minRisk": "STRONG",
+      "baseRevision": "8995972c9ba233c13bdc1ac34a4c3e438e08df8b",
+      "nextAction": "replan",
+      "blocker": "Немає сервісу Render. Яка HTTPS-адреса та SHA першого ручного деплою? До цього HTTPS, WSS, SSE й довіра до IP-заголовка залишаються NOT_RUN.",
+      "blockedHash": "6c67fec9710d007f"
+    },
+    "T-008": {
+      "status": "DONE",
+      "attempts": 1,
+      "evidence": [
+        ".factory/evidence/tasks/T-008-verify-20261216T202348981Z-68f360.json",
+        ".factory/evidence/reviews/T-008-review-20261216T202442184Z-bc4bcd.json",
+        ".factory/evidence/tasks/T-008-verify-20261216T211621409Z-3a1db0.json",
+        ".factory/evidence/reviews/T-008-review-20261216T211654400Z-c5ca19.json"
+      ],
+      "updatedAt": "2026-12-16T21:18:12.153Z",
+      "taskHash": "9ae13967bd985e20",
+      "minRisk": "STRONG",
+      "baseRevision": "4543fd0f89ce33537985606d9ef02da800165103",
+      "nextAction": null,
+      "commit": "ab73feaccbddf78fc017662372ca9d75c7cacd11"
+    },
+    "T-009": {
+      "status": "DONE",
+      "attempts": 0,
+      "evidence": [
+        ".factory/evidence/tasks/T-009-verify-20261217T102604372Z-409a5b.json",
+        ".factory/evidence/reviews/T-009-review-20261217T102655754Z-71a403.json",
+        ".factory/evidence/tasks/T-009-verify-20261217T102722041Z-57a84d.json",
+        ".factory/evidence/reviews/T-009-review-20261217T102744953Z-390464.json"
+      ],
+      "updatedAt": "2026-12-17T10:29:05.367Z",
+      "taskHash": "fa9145733f670560",
+      "minRisk": "STRONG",
+      "baseRevision": "ecc0472ff03a24f16ac741bfa62427c047febe39",
+      "nextAction": null,
+      "commit": "34e39510b7a7280f6d484a330d59e5239ba4aa82"
+    },
+    "T-010": {
+      "status": "DONE",
+      "attempts": 0,
+      "evidence": [
+        ".factory/evidence/tasks/T-010-verify-20261217T103056423Z-3faf23.json",
+        ".factory/evidence/reviews/T-010-review-20261217T103124205Z-60c0c7.json",
+        ".factory/evidence/tasks/T-010-verify-20261217T103203142Z-d072bc.json",
+        ".factory/evidence/reviews/T-010-review-20261217T103236823Z-df02e2.json"
+      ],
+      "updatedAt": "2026-12-17T10:33:27.753Z",
+      "taskHash": "095a61421b16675c",
+      "minRisk": "STRONG",
+      "baseRevision": "9375d1a1226b46a0c5babd5db7104b4045de6a1d",
+      "nextAction": null,
+      "commit": "4a7759a9400da6d31cd7647137425feaf4284c47"
+    },
+    "T-011": {
+      "status": "DONE",
+      "attempts": 0,
+      "evidence": [
+        ".factory/evidence/tasks/T-011-verify-20261217T103700099Z-62780d.json",
+        ".factory/evidence/reviews/T-011-review-20261217T103728986Z-778437.json",
+        ".factory/evidence/qa/T-011-qa-20261217T104054815Z-ef19ea.json"
+      ],
+      "updatedAt": "2026-12-17T10:42:34.555Z",
+      "taskHash": "94a6ea484f3cac49",
+      "minRisk": "STRONG",
+      "baseRevision": "b30894662633910adcc0a5f4e2963fdb7ad8c816",
+      "nextAction": null,
+      "commit": "5f0b58a5ceb2cf8e636db6ecebc5745cfdf15b97"
+    },
+    "T-012": {
+      "status": "DONE",
+      "attempts": 0,
+      "evidence": [
+        ".factory/evidence/tasks/T-012-verify-20261217T104347011Z-bc81ca.json",
+        ".factory/evidence/reviews/T-012-review-20261217T104433011Z-dee4b1.json",
+        ".factory/evidence/tasks/T-012-verify-20261217T104504234Z-8738f5.json",
+        ".factory/evidence/tasks/T-012-verify-20261217T104546141Z-957681.json",
+        ".factory/evidence/reviews/T-012-review-20261217T104604288Z-ec5633.json"
+      ],
+      "updatedAt": "2026-12-17T10:47:25.044Z",
+      "taskHash": "718d37e1dfc5d5c3",
+      "minRisk": "STRONG",
+      "baseRevision": "515b5e35f8b72697b7d9c7d638c732346b1e8932",
+      "nextAction": null,
+      "commit": "324c570cccea06795c82388c1d1e809a556564cb"
+    },
+    "T-013": {
+      "status": "DONE",
+      "attempts": 0,
+      "evidence": [
+        ".factory/evidence/tasks/T-013-verify-20261217T104809820Z-3f745b.json",
+        ".factory/evidence/reviews/T-013-review-20261217T105049481Z-fe3f81.json",
+        ".factory/evidence/tasks/T-013-verify-20261217T105310330Z-5e98fe.json",
+        ".factory/evidence/reviews/T-013-review-20261217T105330479Z-cc2b04.json"
+      ],
+      "updatedAt": "2026-12-17T10:54:22.456Z",
+      "taskHash": "f57b6e3c201c7afa",
+      "minRisk": "BALANCED",
+      "baseRevision": "c1e1dadac4921d7172f5bff953b3fe8b59511213",
+      "nextAction": null,
+      "commit": "f69eb5a92390940677653fab1795a9b0c55b711f"
+    },
+    "T-014": {
+      "status": "BACKLOG",
+      "attempts": 0,
+      "evidence": []
+    }
+  },
+  "updatedAt": "2026-12-17T10:54:22.457Z",
+  "lastResult": "T-013: DONE",
+  "lastHandoff": "handoffs/T-013"
+}

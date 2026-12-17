@@ -1,0 +1,30 @@
+{
+  "runId": "20261217T102655754Z-71a403",
+  "id": "T-009",
+  "gate": "review",
+  "timestamp": "2026-12-17T10:26:55.754Z",
+  "sourceHash": "c246f77554efa3cd",
+  "configHash": "4d941f88662b099f",
+  "revision": "ecc0472ff03a24f16ac741bfa62427c047febe39",
+  "result": "PASS",
+  "taskHash": "fa9145733f670560",
+  "report": {
+    "taskId": "T-009",
+    "sourceHash": "c246f77554efa3cd",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "file": "src/widgets/chat/ChatPanel.vue:62",
+        "explanation": "Copilot can return multiline text. A single-line input strips line breaks from its displayed value, while the Vue draft retains them and submit sends the original string. The user can therefore send different text than the draft shows.",
+        "fix": "Normalize line breaks to spaces before insertion and length validation, or use a textarea. Test a multiline suggestion and assert the displayed draft matches the sent message."
+      },
+      {
+        "severity": "LOW",
+        "file": "server/services/ai/assistant.ts:58",
+        "explanation": "The SSE error event contains only code. ARCHITECTURE §5 specifies both code and message.",
+        "fix": "Include a fixed safe message for each error code without exposing provider details, and assert the complete event in the timeout test."
+      }
+    ]
+  }
+}
