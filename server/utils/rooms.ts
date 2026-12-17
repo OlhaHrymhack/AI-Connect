@@ -9,12 +9,17 @@ import { createRoomStore } from '../services/rooms'
 export const roomStore = createRoomStore()
 export const roomApi = createRoomApi({ store: roomStore, allowedOrigin: () => useRuntimeConfig().allowedOrigin })
 
+let sharedAi: ReturnType<typeof createAi> | undefined
+export function roomAi() {
+  return sharedAi ??= createAi(useRuntimeConfig())
+}
+
 let translator: ReturnType<typeof createTranslator> | undefined
 export const realtime = createRealtime({
   store: roomStore,
   iceServers: () => createIceServers(useRuntimeConfig()),
   translate: (request) => {
-    translator ??= createTranslator(createAi(useRuntimeConfig()))
+    translator ??= createTranslator(roomAi())
     return translator(request)
   },
 })

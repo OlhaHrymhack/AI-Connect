@@ -6,6 +6,7 @@ import type { ChatMessage } from '../../shared/contracts/ws'
 
 export interface Participant extends Entry {
   consentVersion: number
+  assistant?: AbortController
   id: string
   token: string
   role: 'host' | 'guest'

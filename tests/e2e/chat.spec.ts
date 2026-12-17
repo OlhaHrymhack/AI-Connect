@@ -48,13 +48,19 @@ test('two participants chat, markup stays text and a reload keeps the history', 
 
 test('a lost network is shown on both sides and recovers', async ({ browser }) => {
   const { host, guest } = await pair(browser)
+  // Establish a complete round trip before interrupting the connection.
+  await say(guest, 'before')
+  for (const page of [host, guest]) await expect(page.getByTestId('message')).toContainText('before')
   await guest.context().setOffline(true)
   await expect(guest.getByTestId('status')).toHaveAttribute('data-status', 'disconnected')
   await expect(host.getByTestId('status')).toHaveAttribute('data-status', 'disconnected')
   await guest.context().setOffline(false)
   for (const page of [host, guest]) await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'connected')
   await say(guest, 'back')
-  await expect(host.getByTestId('message')).toHaveCount(1)
+  for (const page of [host, guest]) {
+    await expect(page.getByTestId('message')).toHaveCount(2)
+    await expect(page.getByTestId('message').filter({ hasText: 'back' })).toHaveCount(1)
+  }
 })
 
 test('consent can be switched in the room', async ({ browser }) => {

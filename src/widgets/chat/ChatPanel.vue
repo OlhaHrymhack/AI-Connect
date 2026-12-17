@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CopilotPanel from './CopilotPanel.vue'
 import MessageText from './MessageText.vue'
 import type { RoomAccess } from '../../../shared/contracts/rest'
 import { LIMITS } from '../../../shared/contracts/limits'
@@ -8,6 +9,8 @@ const props = defineProps<{ state: RoomState, online: boolean, access: RoomAcces
 const emit = defineEmits<{ send: [text: string] }>()
 
 const hasRecipient = computed(() => props.state.participants.some(p => p.id !== props.state.selfId && p.online))
+const consent = computed(() => props.state.participants.find(p => p.id === props.state.selfId)?.consentToAi)
+const hasContext = computed(() => props.state.messages.some(m => m.aiAllowed))
 const draft = ref('')
 const list = useTemplateRef<HTMLElement>('list')
 const name = (id: string) => props.state.participants.find(p => p.id === id)?.name ?? '—'
@@ -51,6 +54,13 @@ function submit() {
       </li>
     </ol>
     <p v-if="state.notice" role="status" class="text-sm text-danger">{{ state.notice }}</p>
+    <CopilotPanel
+      v-if="online && consent"
+      :access="access"
+      :has-context="hasContext"
+      :draft="draft"
+      @insert="draft = $event"
+    />
     <form class="flex gap-2" @submit.prevent="submit">
       <input
         v-model="draft"

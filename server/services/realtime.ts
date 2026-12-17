@@ -61,6 +61,8 @@ export function createRealtime({ store, iceServers, translate }: { store: RoomSt
     clearTimeout(session.authTimer)
     sessions.delete(id)
     if (session.member) {
+      const member = session.member
+      store.get(member.roomId)?.participants.find(p => p.id === member.participantId)?.assistant?.abort()
       broadcast(session.member.roomId, { type: 'room:participant-left', participantId: session.member.participantId })
       if (!inRoom(session.member.roomId).length) translations.disconnected(session.member.roomId)
     }
@@ -172,6 +174,7 @@ export function createRealtime({ store, iceServers, translate }: { store: RoomSt
       case 'consent:update':
         sender.consentToAi = event.consentToAi
         if (!sender.consentToAi) {
+          sender.assistant?.abort()
           sender.consentVersion++
           for (const message of room.messages) {
             if (message.senderId === sender.id) message.aiAllowed = false

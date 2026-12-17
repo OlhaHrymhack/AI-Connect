@@ -4,15 +4,16 @@ import { testAiEnv } from './tests/env'
 const APP = 'http://127.0.0.1:4310'
 const SPIKE = 'http://127.0.0.1:4311'
 // Rooms per IP are limited and every test comes from 127.0.0.1, so room-heavy specs get their own server.
+const COPILOT = 'http://127.0.0.1:4315'
 const TRANSLATION = 'http://127.0.0.1:4314'
 const CALL = 'http://127.0.0.1:4313'
 const CHAT = 'http://127.0.0.1:4312'
 
-const app = (url: string) => ({
+const app = (url: string, baseUrl?: string) => ({
   command: 'node .output/server/index.mjs',
   url: `${url}/api/health`,
   reuseExistingServer: false,
-  env: { ...testAiEnv(), NUXT_TURN_KEY_ID: '', NUXT_TURN_API_TOKEN: '', HOST: '127.0.0.1', PORT: new URL(url).port, NUXT_ALLOWED_ORIGIN: url },
+  env: { ...testAiEnv(baseUrl), NUXT_TURN_KEY_ID: '', NUXT_TURN_API_TOKEN: '', HOST: '127.0.0.1', PORT: new URL(url).port, NUXT_ALLOWED_ORIGIN: url },
 })
 
 export default defineConfig({
@@ -32,7 +33,8 @@ export default defineConfig({
         launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
       },
     },
-    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: ['chat.spec.ts', 'call.spec.ts', 'translation.spec.ts'] },
+    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: ['chat.spec.ts', 'call.spec.ts', 'translation.spec.ts', 'copilot.spec.ts'] },
+    { name: 'copilot', use: { ...devices['Desktop Chrome'], baseURL: COPILOT }, testMatch: 'copilot.spec.ts' },
     { name: 'translation', use: { ...devices['Desktop Chrome'], baseURL: TRANSLATION }, testMatch: 'translation.spec.ts' },
     { name: 'chat', use: { ...devices['Desktop Chrome'], baseURL: CHAT }, testMatch: 'chat.spec.ts' },
   ],
@@ -41,6 +43,7 @@ export default defineConfig({
     app(CHAT),
     app(CALL),
     app(TRANSLATION),
+    app(COPILOT, 'http://127.0.0.1:4398/v1'),
     {
       command: 'node tests/fixtures/spike/.output/server/index.mjs',
       url: `${SPIKE}/status`,
