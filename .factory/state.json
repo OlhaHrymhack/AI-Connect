@@ -170,15 +170,25 @@
       "commit": "4a7759a9400da6d31cd7647137425feaf4284c47"
     },
     "T-011": {
+      "status": "DONE",
+      "attempts": 0,
+      "evidence": [
+        ".factory/evidence/tasks/T-011-verify-20261217T103700099Z-62780d.json",
+        ".factory/evidence/reviews/T-011-review-20261217T103728986Z-778437.json",
+        ".factory/evidence/qa/T-011-qa-20261217T104054815Z-ef19ea.json"
+      ],
+      "updatedAt": "2026-12-17T10:42:34.555Z",
+      "taskHash": "94a6ea484f3cac49",
+      "minRisk": "STRONG",
+      "baseRevision": "b30894662633910adcc0a5f4e2963fdb7ad8c816",
+      "nextAction": null,
+      "commit": "5f0b58a5ceb2cf8e636db6ecebc5745cfdf15b97"
+    },
+    "T-012": {
       "status": "READY",
       "attempts": 0,
       "evidence": [],
-      "updatedAt": "2026-12-17T10:29:05.368Z"
-    },
-    "T-012": {
-      "status": "BACKLOG",
-      "attempts": 0,
-      "evidence": []
+      "updatedAt": "2026-12-17T10:42:34.556Z"
     },
     "T-013": {
       "status": "BACKLOG",
@@ -191,7 +201,7 @@
       "evidence": []
     }
   },
-  "updatedAt": "2026-12-17T10:33:27.754Z",
-  "lastResult": "T-010: DONE",
-  "lastHandoff": "handoffs/T-010"
+  "updatedAt": "2026-12-17T10:42:34.556Z",
+  "lastResult": "T-011: DONE",
+  "lastHandoff": "handoffs/T-011"
 }
