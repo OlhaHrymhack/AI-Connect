@@ -1,0 +1,94 @@
+{
+  "runId": "20261217T173430904Z-f64f07",
+  "id": "T-016",
+  "gate": "qa",
+  "timestamp": "2026-12-17T17:34:30.904Z",
+  "sourceHash": "17f986519b98bc40",
+  "configHash": "4d941f88662b099f",
+  "revision": "cbed8aa4b908a0dee765e748d37d7bc7541800b0",
+  "result": "FAIL",
+  "taskHash": "a5eb71dff97f2b3f",
+  "report": {
+    "taskId": "T-016",
+    "sourceHash": "17f986519b98bc40",
+    "verdict": "FAIL",
+    "environment": "macOS Darwin 24.6, sandbox; vitest 5.1.2 працює; Playwright Chromium headless shell не стартує (Mach port Permission denied)",
+    "scenarios": [
+      {
+        "name": "Unit: voice controller, 20 тестів (межі 2,5 с / 200 символів / 2 слова / 3 с, перезапуски, помилки, зупинка)",
+        "expected": "усі проходять",
+        "actual": "20/20 PASS; повний vitest 154/154",
+        "result": "PASS"
+      },
+      {
+        "name": "Згода перед першим вмиканням і відкликання (код)",
+        "expected": "діалог зі згодою, без згоди запису немає, revoke зупиняє",
+        "actual": "підтверджено в useVoice.ts і controller.stop()",
+        "result": "PASS"
+      },
+      {
+        "name": "Аудіо не йде на сервер, лише chat:send з текстом",
+        "expected": "немає передачі аудіо, лише optional voice-прапорець",
+        "actual": "немає MediaRecorder/fetch; контракт має лише voice boolean",
+        "result": "PASS"
+      },
+      {
+        "name": "Зупинка при вимкненому мікрофоні, завершенні дзвінка, закритті сторінки",
+        "expected": "розпізнавання зупиняється",
+        "actual": "watch(micOn), onBeforeUnmount, pagehide",
+        "result": "PASS"
+      },
+      {
+        "name": "Недоступний SpeechRecognition",
+        "expected": "кнопка вимкнена з поясненням",
+        "actual": "disabled + voice.unsupported (код)",
+        "result": "PASS"
+      },
+      {
+        "name": "Повнота ключів UK/EN",
+        "expected": "симетричні",
+        "actual": "voice.* є в обох, тест проходить",
+        "result": "PASS"
+      },
+      {
+        "name": "AI-ліміти 120/год і 600/добу в коді, .env.example, RENDER.md, README",
+        "expected": "узгоджені",
+        "actual": "nuxt.config.ts 120/600; RENDER.md і README згадують; .env.example порожні змінні, діють дефолти",
+        "result": "PASS"
+      },
+      {
+        "name": "Відсутність нових залежностей",
+        "expected": "package.json і lock без змін",
+        "actual": "git diff порожній",
+        "result": "PASS"
+      },
+      {
+        "name": "E2E voice.spec.ts і весь пакет e2e, два запуски поспіль",
+        "expected": "усі проходять двічі",
+        "actual": "Chromium не запускається в sandbox; браузерних результатів немає",
+        "result": "NOT_RUN"
+      },
+      {
+        "name": "UI в браузері: десктоп і мобільний, консоль, мережа, доступність, переклад із fake OpenAI",
+        "expected": "перевірено в реальному браузері",
+        "actual": "не виконано, браузер недоступний",
+        "result": "NOT_RUN"
+      },
+      {
+        "name": "Реальне розпізнавання в Chrome, якість української, конфлікт мікрофона, Safari",
+        "expected": "ручна перевірка власницею",
+        "actual": "не виконувалось",
+        "result": "NOT_RUN"
+      }
+    ],
+    "defects": [
+      {
+        "severity": "LOW",
+        "explanation": "no-speech обробляється як штатне завершення і не має окремого тексту помилки (src/features/voice/controller.ts, набір NORMAL); критерій приймання виконано частково, користувач бачить лише voice.error.restarts після 5 перезапусків."
+      }
+    ],
+    "artifacts": [
+      "/Users/olhahrymchak/Desktop/PROJECT/AI-Connect/.factory/evidence/tasks/T-016-verify-20261217T173209429Z-375d6a.json"
+    ]
+  }
+}

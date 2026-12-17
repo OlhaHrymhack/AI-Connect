@@ -376,3 +376,35 @@ it('broadcasts metrics only to authenticated peers in the measured room', () => 
   expect(guest.of('room:metrics')).toHaveLength(1)
   expect(other.of('room:metrics')).toHaveLength(0)
 })
+
+describe('voice marker', () => {
+  it('carries the voice flag to both participants and into the history', () => {
+    const { room } = setup()
+    const r = room()
+    const host = r.enter(r.host)
+    const guest = r.enter(r.guest)
+    host.send({ ...chat('привіт усім'), voice: true })
+    expect(host.of('chat:message').at(-1)?.message.voice).toBe(true)
+    expect(guest.of('chat:message').at(-1)?.message.voice).toBe(true)
+    const rejoined = r.enter(r.guest)
+    expect(rejoined.of('room:joined')[0]?.messages.at(-1)?.voice).toBe(true)
+  })
+
+  it('leaves typed messages without the flag', () => {
+    const { room } = setup()
+    const r = room()
+    const host = r.enter(r.host)
+    host.send(chat('набрано руками'))
+    expect(host.of('chat:message').at(-1)?.message.voice).toBeUndefined()
+  })
+
+  it('refuses a flag that is not a boolean and keeps the socket usable', () => {
+    const { room } = setup()
+    const r = room()
+    const host = r.enter(r.host)
+    host.send({ ...chat('текст'), voice: 'yes' })
+    expect(host.of('chat:message')).toHaveLength(0)
+    host.send({ ...chat('другий текст'), voice: false })
+    expect(host.of('chat:message')).toHaveLength(1)
+  })
+})

@@ -241,6 +241,19 @@ describe('room controller', () => {
     expect(state.messages).toHaveLength(1)
   })
 
+  it('keeps the voice marker on the first send and on a resend, and omits it for typed text', () => {
+    const { state, network, room, join, sends } = controller()
+    join()
+    room.send('набрано')
+    room.send('сказано голосом', true)
+    expect(sends().map(e => (e as { voice?: boolean }).voice)).toEqual([undefined, true])
+    expect(state.pending.map(p => p.voice)).toEqual([undefined, true])
+    network.dispatchEvent(new Event('offline'))
+    network.dispatchEvent(new Event('online'))
+    join()
+    expect(sends().slice(-2).map(e => (e as { voice?: boolean }).voice)).toEqual([undefined, true])
+  })
+
   it('sends again after the server rate limits', () => {
     const { state, room, join, sends } = controller()
     join()

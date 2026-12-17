@@ -9,6 +9,7 @@ const TRANSLATION = 'http://127.0.0.1:4314'
 const CALL = 'http://127.0.0.1:4313'
 const CHAT = 'http://127.0.0.1:4312'
 const I18N = 'http://127.0.0.1:4317'
+const VOICE = 'http://127.0.0.1:4318'
 
 const app = (url: string, baseUrl?: string) => ({
   command: 'node .output/server/index.mjs',
@@ -37,16 +38,26 @@ export default defineConfig({
         launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
       },
     },
-    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: ['chat.spec.ts', 'call.spec.ts', 'translation.spec.ts', 'copilot.spec.ts', 'i18n.spec.ts'] },
+    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: ['chat.spec.ts', 'call.spec.ts', 'translation.spec.ts', 'copilot.spec.ts', 'i18n.spec.ts', 'voice.spec.ts'] },
     { name: 'copilot', use: { ...devices['Desktop Chrome'], baseURL: COPILOT }, testMatch: 'copilot.spec.ts' },
     { name: 'translation', use: { ...devices['Desktop Chrome'], baseURL: TRANSLATION }, testMatch: 'translation.spec.ts' },
     { name: 'chat', use: { ...devices['Desktop Chrome'], baseURL: CHAT }, testMatch: 'chat.spec.ts' },
     { name: 'i18n', use: { ...devices['Desktop Chrome'], baseURL: I18N }, testMatch: 'i18n.spec.ts' },
+    {
+      name: 'voice',
+      testMatch: 'voice.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: VOICE,
+        launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
+      },
+    },
   ],
   webServer: [
     app(APP),
     app(CHAT),
     app(I18N),
+    app(VOICE),
     app(CALL),
     app(TRANSLATION),
     app(COPILOT, 'http://127.0.0.1:4398/v1'),

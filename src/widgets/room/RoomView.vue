@@ -3,6 +3,7 @@ import { useRoomStore } from '../../entities/room/store'
 import { usePlayback } from '../../features/call/usePlayback'
 import { useWebRtc } from '../../features/call/useWebRtc'
 import { useRoomSocket } from '../../features/messaging/useRoomSocket'
+import { useVoice } from '../../features/voice/useVoice'
 import { useI18n } from '../../shared/i18n/useI18n'
 import AiMetrics from '../chat/AiMetrics.vue'
 import ChatPanel from '../chat/ChatPanel.vue'
@@ -24,6 +25,17 @@ const { phase, status, send, setConsent, retry, ended, end } = useRoomSocket(pro
 const self = computed(() => store.state.participants.find(p => p.id === store.state.selfId))
 const peer = computed(() => store.state.participants.find(p => p.id !== store.state.selfId))
 const online = computed(() => phase.value === 'online')
+const voice = useVoice({ language: () => self.value?.language, micOn: () => enabled.value.audio, send })
+const voiceLanguage = computed(() => t(self.value?.language === 'en' ? 'entry.langEn' : 'entry.langUk'))
+const consentBlock = useTemplateRef<HTMLElement>('consentBlock')
+const acceptButton = useTemplateRef<HTMLButtonElement>('acceptButton')
+// The consent appears under the button: bring it into view and put the main answer under the keyboard focus.
+watch(() => voice.asking.value, async (asking) => {
+  if (!asking) return
+  await nextTick()
+  consentBlock.value?.scrollIntoView?.({ block: 'nearest' })
+  acceptButton.value?.focus()
+})
 
 // The box shows what the server confirmed, not what was clicked: a lost revocation must not look done.
 function toggleConsent(box: HTMLInputElement) {
@@ -131,6 +143,70 @@ const reasons = { expired: 'room.expired', unauthorized: 'room.unauthorized', re
             {{ t('room.endCall') }}
           </button>
         </div>
+        <div class="voice-card flex flex-col gap-3 p-4" :data-on="voice.listening.value" data-testid="voice">
+          <div class="flex items-center gap-3">
+            <span class="voice-orb" :data-on="voice.listening.value" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="size-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                <path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6" />
+              </svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="font-mono text-sm uppercase text-ink">{{ t('voice.button') }}</p>
+              <p class="flex items-center gap-2 font-mono text-xs uppercase" :class="voice.listening.value ? 'text-accent-soft' : 'text-muted'">
+                <span v-if="voice.listening.value" class="voice-live" data-testid="voice-live" aria-hidden="true">
+                  <span class="voice-dot" />
+                  <span class="voice-bars"><i /><i /><i /><i /></span>
+                </span>
+                {{ t(voice.listening.value ? 'voice.on' : 'voice.off') }}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="voice-switch"
+              data-testid="voice-toggle"
+              :aria-label="t('voice.button')"
+              :aria-pressed="voice.listening.value"
+              :disabled="!voice.supported.value || !enabled.audio || !online"
+              @click="voice.toggle()"
+            >
+              <span class="voice-knob" />
+            </button>
+          </div>
+          <p v-if="voice.supported.value" class="text-xs text-muted" data-testid="voice-language">{{ t('voice.language', { lang: voiceLanguage }) }}</p>
+          <div v-if="voice.supported.value && enabled.audio" class="voice-rules flex flex-col gap-1 text-sm text-muted" data-testid="voice-rules">
+            <p class="font-mono text-xs uppercase text-ink">{{ t('voice.rulesTitle') }}</p>
+            <p><strong class="text-ink">{{ t('voice.rule1Title') }}</strong> {{ t('voice.rule1Text') }}</p>
+            <p><strong class="voice-rule-key">{{ t('voice.rule2Title') }}</strong> {{ t('voice.rule2Text') }}</p>
+            <p><strong class="text-ink">{{ t('voice.rule3Title') }}</strong> {{ t('voice.rule3Text') }}</p>
+          </div>
+          <p v-if="!voice.supported.value" class="text-sm text-muted" data-testid="voice-note">{{ t('voice.unsupported') }}</p>
+          <p v-else-if="!enabled.audio && !voice.listening.value" class="text-sm text-muted" data-testid="voice-note">{{ t('voice.needMic') }}</p>
+          <p v-if="voice.error.value" class="text-sm text-danger" role="alert" data-testid="voice-error">{{ t(`voice.error.${voice.error.value}`) }}</p>
+          <p v-if="voice.supported.value && enabled.audio && !voice.consented.value && !voice.asking.value" class="text-sm text-muted" data-testid="voice-hint">{{ t('voice.hint') }}</p>
+          <div
+            v-if="voice.asking.value"
+            ref="consentBlock"
+            class="flex flex-col gap-3 rounded-sm border border-accent bg-well p-4 text-sm"
+            role="dialog"
+            aria-modal="false"
+            :aria-label="t('voice.consentTitle')"
+            data-testid="voice-consent"
+            @keydown.esc="voice.decline()"
+          >
+            <strong class="font-mono uppercase text-accent-soft">{{ t('voice.consentTitle') }}</strong>
+            <p class="text-ink">{{ t('voice.consentBody') }}</p>
+            <ul class="flex list-disc flex-col gap-1.5 pl-5 text-muted">
+              <li>{{ t('voice.consentPoint1') }}</li>
+              <li>{{ t('voice.consentPoint2') }}</li>
+              <li>{{ t('voice.consentPoint3') }}</li>
+            </ul>
+            <div class="flex flex-wrap gap-2">
+              <button ref="acceptButton" type="button" class="cta w-auto" data-testid="voice-accept" @click="voice.accept()">{{ t('voice.consentAccept') }}</button>
+              <button type="button" class="choice min-h-11 px-3" data-testid="voice-decline" @click="voice.decline()">{{ t('voice.consentDecline') }}</button>
+            </div>
+          </div>
+          <button v-if="voice.consented.value" type="button" class="self-start text-sm text-muted underline" data-testid="voice-revoke" @click="voice.revoke()">{{ t('voice.revoke') }}</button>
+        </div>
         <InvitePanel :room-id="access.roomId" />
         <label class="flex items-start gap-2 text-sm text-muted">
           <input
@@ -145,7 +221,7 @@ const reasons = { expired: 'room.expired', unauthorized: 'room.unauthorized', re
       </template>
     </section>
 
-    <ChatPanel :access="access" class="lg:col-span-7" :state="store.state" :online="online" @send="send" />
+    <ChatPanel :access="access" class="lg:col-span-7" :state="store.state" :online="online" :listening="voice.listening.value" @send="send" />
     <AiMetrics v-if="store.state.metrics" :metrics="store.state.metrics" class="lg:col-span-full" />
   </main>
 </template>

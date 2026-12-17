@@ -1,0 +1,42 @@
+{
+  "runId": "20261217T171125084Z-f28922",
+  "id": "T-014",
+  "gate": "review",
+  "timestamp": "2026-12-17T17:11:25.084Z",
+  "sourceHash": "9db61ac4bad55dcc",
+  "configHash": "4d941f88662b099f",
+  "revision": "b804493b3f3963ff1d077210dc28f5c4a71a4121",
+  "result": "PASS",
+  "taskHash": "c350caca5c7e8dc6",
+  "report": {
+    "taskId": "T-014",
+    "sourceHash": "9db61ac4bad55dcc",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "file": "README.md:97-104",
+        "explanation": "The 'Підтверджено на задеплоєному сервісі' list includes WSS chat (smoke) and translation. Line 104 and the handoff say they were machine-verified only earlier (T-007) and for release d360a9f are owner-reported. The README can read as machine-verified for the current release.",
+        "fix": "Move WSS chat and translation out of the confirmed list, or label them 'перевірено раніше (T-007), для d360a9f повідомлено власницею'. Keep only HTTPS and the health SHA as machine-verified."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": "README.md:104",
+        "explanation": "The CI claim has no source or date in the README. Only the handoff and ADR-016 state that it comes from the public GitHub API.",
+        "fix": "Add the source and date: public GitHub API, 2026-12-17, ci success for d360a9f on main and 109c99b on the PR."
+      },
+      {
+        "severity": "LOW",
+        "file": "README.md:110",
+        "explanation": "The deploy section says the release gate performs the final deploy via scripts/deploy.mjs with rollback. This contradicts ADR-016 and docs/RENDER.md, where the deploy is manual and deploy.yml is not used.",
+        "fix": "Describe the deploy as manual in Render, and deploy.mjs as an optional gate that was not used (NOT_RUN)."
+      },
+      {
+        "severity": "LOW",
+        "file": "README.md:76; docs/TASKS.md:559-565",
+        "explanation": "README cites ADR-001…012 although ADRs go up to 016. The cross-network, WSS and SSE criteria are met only by owner report, and the AC tail says unmet checks must not end the task. ADR-016 and the TASKS Context cover this, but the acceptance of owner-reported checks as sufficient is not explicit.",
+        "fix": "Update the ADR range. Add one explicit sentence in ADR-016 or the AC that the owner accepts owner-reported checks as sufficient for these criteria."
+      }
+    ]
+  }
+}

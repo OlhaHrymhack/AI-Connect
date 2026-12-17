@@ -1,0 +1,122 @@
+{
+  "runId": "20261217T171510673Z-a18e6b",
+  "id": "T-014",
+  "gate": "qa",
+  "timestamp": "2026-12-17T17:15:10.673Z",
+  "sourceHash": "0f642ca1fb98b981",
+  "configHash": "4d941f88662b099f",
+  "revision": "4a5a8c600a7c4676808ba71a6d7beb20138453c1",
+  "result": "PASS",
+  "taskHash": "c350caca5c7e8dc6",
+  "report": {
+    "taskId": "T-014",
+    "sourceHash": "0f642ca1fb98b981",
+    "verdict": "PASS",
+    "environment": "Read-only checks on the repo (docs/TASKS.md, handoff, README, ADR-016, limits.ts, nuxt.config.ts, .env.example). Production https://ai-connect-k8lc.onrender.com and the GitHub API via curl through the filtering proxy. No pnpm run e2e, no rooms created with a valid Origin.",
+    "scenarios": [
+      {
+        "name": "AC video: demo video criterion is visibly NOT_RUN as the owner's decision",
+        "expected": "TASKS.md, README, handoff and ADR-016 state that the video is not required and is NOT_RUN",
+        "actual": "TASKS.md says it is not required for closure per ADR-016 and stays NOT_RUN. README line 7 says it is not recorded and is not part of the release (NOT_RUN). The handoff table says NOT_RUN, rejected by the owner. ADR-016 documents the decision.",
+        "result": "PASS"
+      },
+      {
+        "name": "AC owner-reported checks are not presented as machine-verified",
+        "expected": "Cross-network video, ?relay=1, Copilot, smoke and healthcheck are marked as owner-reported without automated proof",
+        "actual": "README lines 91-98 and the handoff table and section 'Прийняття власницею' mark them 'повідомлено власницею, автоматичного доказу немає'. ADR-016 says they are not factory evidence.",
+        "result": "PASS"
+      },
+      {
+        "name": "AC README contains setup, env, architecture, trade-offs, limitations, demo URL and the /demo fallback",
+        "expected": "All sections present",
+        "actual": "The README has the demo URL (line 5), the /demo scenario (line 6), the env table (lines 45-52), a security and limits section, trade-offs and known limitations, and a Render deployment section.",
+        "result": "PASS"
+      },
+      {
+        "name": "Prod GET /api/health",
+        "expected": "status ok, commit d360a9f50ea781d6c0aaf74c52b37c899fa58dd0",
+        "actual": "{\"status\":\"ok\",\"commit\":\"d360a9f50ea781d6c0aaf74c52b37c899fa58dd0\"}",
+        "result": "PASS"
+      },
+      {
+        "name": "Prod GET / with Accept-Language en-US and uk-UA",
+        "expected": "lang=\"en\" and lang=\"uk\"",
+        "actual": "<html lang=\"en\"> and <html lang=\"uk\">",
+        "result": "PASS"
+      },
+      {
+        "name": "Prod POST /api/rooms without Origin",
+        "expected": "Refused",
+        "actual": "HTTP 403",
+        "result": "PASS"
+      },
+      {
+        "name": "Prod GET /api/sse-check",
+        "expected": "404",
+        "actual": "HTTP 404",
+        "result": "PASS"
+      },
+      {
+        "name": "README limits and env names against code",
+        "expected": "Match limits.ts, nuxt.config.ts and .env.example",
+        "actual": "Matches limits.ts: 2 participants, 5 room creations per IP per 10 min, 50 live rooms, 20 joins per IP per minute, 1000-character messages, 100 history, 100 events per 10 s, 5 s auth timeout, 60 min TTL. README defaults for aiGlobalPerHour 30 and aiGlobalPerDay 100 match nuxt.config.ts. The 10 NUXT_* names in README and .env.example match the runtimeConfig keys. RENDER_VERIFIED_CLIENT_IP is documented as a non-runtimeConfig env var.",
+        "result": "PASS"
+      },
+      {
+        "name": "No secret values in README/docs",
+        "expected": "No keys or tokens",
+        "actual": "The pattern grep found no secrets. The only hits were task-notification tags in docs/prompts logs (false positives).",
+        "result": "PASS"
+      },
+      {
+        "name": "CI via GitHub API",
+        "expected": "ci success for d360a9f (push, main) and 109c99b (pull_request)",
+        "actual": "ci for d360a9f50ea7... (push, main) is completed/success. ci for 109c99b1334f... (pull_request, product/bootstrap) is completed/success.",
+        "result": "PASS"
+      }
+    ],
+    "notRun": [
+      {
+        "name": "Demo video",
+        "reason": "Owner decision (ADR-016): not recorded and not required for closure."
+      },
+      {
+        "name": "Video call between two different networks",
+        "reason": "Owner-reported only. QA cannot run it in the sandbox."
+      },
+      {
+        "name": "?relay=1 (TURN)",
+        "reason": "Owner-reported only. Needs real browsers on different networks."
+      },
+      {
+        "name": "Copilot SSE on prod",
+        "reason": "Owner-reported. Calling it would spend the OpenAI budget and needs a valid Origin, which would create rooms."
+      },
+      {
+        "name": "WSS smoke and healthcheck.mjs on prod for d360a9f",
+        "reason": "Owner-reported. Node fetch does not work through the sandbox proxy, and a smoke run would need a room with a valid Origin."
+      },
+      {
+        "name": "Clean clone per README (install and build)",
+        "reason": "Not executed in this rerun."
+      },
+      {
+        "name": "Rollback and verify.mjs deploy / deploy.yml",
+        "reason": "Not used for this release (ADR-016, manual Render deploy)."
+      },
+      {
+        "name": "Whether e2e ran in CI",
+        "reason": "Only the ci run result was read. The workflow contents were not inspected."
+      }
+    ],
+    "defects": [
+      {
+        "severity": "LOW",
+        "explanation": "The claim that CI includes e2e rests on the GitHub API run result only. The verify gate for T-014 does not include e2e, and the workflow file was not inspected in this QA."
+      }
+    ],
+    "artifacts": [
+      "/Users/olhahrymchak/Desktop/PROJECT/AI-Connect/docs/handoffs/T-014.md"
+    ]
+  }
+}

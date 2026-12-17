@@ -35,6 +35,8 @@ export const ClientEventSchema = z.discriminatedUnion('type', [
     consentVersion: z.number().int().nonnegative().optional(),
     clientMessageId: z.string().min(1).max(64),
     text: z.string().max(LIMITS.messageLength).refine(text => text.trim().length > 0),
+    /** The text was recognised from speech in the sender's browser. */
+    voice: z.boolean().optional(),
   }),
   z.object({ type: z.literal('consent:update'), consentToAi: z.boolean() }),
   z.object({ type: z.literal('ping') }),
@@ -70,6 +72,8 @@ export const ChatMessageSchema = z.object({
   aiAllowed: z.boolean(),
   sentAt: z.number(),
   translation: TranslationSchema,
+  /** Set only for text that was recognised from speech. */
+  voice: z.boolean().optional(),
 })
 export type ChatMessage = z.infer<typeof ChatMessageSchema>
 

@@ -1,0 +1,24 @@
+{
+  "runId": "20261217T173811267Z-58c846",
+  "id": "T-016",
+  "gate": "review",
+  "timestamp": "2026-12-17T17:38:11.267Z",
+  "sourceHash": "17f986519b98bc40",
+  "configHash": "4d941f88662b099f",
+  "revision": "4e511449f9e46075fd5c1ad0ed6820c4a2079e82",
+  "result": "PASS",
+  "taskHash": "a5eb71dff97f2b3f",
+  "report": {
+    "taskId": "T-016",
+    "sourceHash": "17f986519b98bc40",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "LOW",
+        "file": "docs/handoffs/T-016.md",
+        "explanation": "The three LOW notes from the earlier review are unchanged and none blocks. The recognition behaviour that could not be tested is correctly marked NOT_RUN for the owner's manual check in Chrome.",
+        "fix": "No action needed."
+      }
+    ]
+  }
+}
