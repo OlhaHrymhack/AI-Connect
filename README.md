@@ -48,6 +48,7 @@ pnpm dev                 # http://localhost:3000
 | `NUXT_OPENAI_BASE_URL` | лише `https://api.openai.com/v1` або localhost (для тестів) |
 | `NUXT_ALLOWED_ORIGIN` | точний origin застосунку. Для POST і WS upgrade обов'язковий |
 | `NUXT_AI_GLOBAL_PER_HOUR`, `NUXT_AI_GLOBAL_PER_DAY` | глобальний бюджет AI-викликів (120 і 600) |
+| `NUXT_OPS_ENABLED`, `NUXT_OPS_TOKEN` | спостереження за сервером (ADR-018): вимкнено, доки `NUXT_OPS_ENABLED=true` і токен не коротший за 16 символів; токен передається лише заголовком `x-ops-token` або `Authorization: Bearer`, не в URL |
 | `NUXT_PRICE_INPUT_PER_MTOK`, `NUXT_PRICE_OUTPUT_PER_MTOK` | ціни для лічильника витрат у метриках |
 | `NUXT_TURN_KEY_ID`, `NUXT_TURN_API_TOKEN` | Cloudflare TURN, для відео між різними мережами |
 | `RENDER_VERIFIED_CLIENT_IP` | `true` лише за Cloudflare/Render: довіряти `CF-Connecting-IP` для лімітів |

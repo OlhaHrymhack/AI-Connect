@@ -9,6 +9,10 @@ export interface Measurement {
   usage?: Usage
   failed: boolean
   cancelled?: boolean
+  /** Which operation measured this (for telemetry; defaults to translate). */
+  op?: 'translate' | 'assistant'
+  /** The provider answered even though the result was unusable (for example truncated). */
+  reachable?: boolean
 }
 
 interface Totals {

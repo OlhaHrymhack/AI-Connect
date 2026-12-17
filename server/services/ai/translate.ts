@@ -4,6 +4,7 @@ import { z } from 'zod'
 import type { Language } from '../../../shared/contracts/rest'
 import type { Translation } from '../../../shared/contracts/ws'
 import type { createAi } from './openai'
+import { skipReason } from './rules'
 
 const output = z.object({ translatedText: z.string(), detectedLanguage: z.string() }).strict()
 export interface TranslationRequest {
@@ -17,12 +18,23 @@ export type Translate = (request: TranslationRequest) => Promise<Translation>
 
 export function createTranslator(ai: ReturnType<typeof createAi>): Translate {
   return async ({ roomId, participantId, text, target, signal }) => {
+    // Cheap rules first: nothing to translate costs no budget and no model call.
+    if (skipReason(text, target)) return { status: 'skipped', reason: 'same_language' }
     if (!ai.client) return { status: 'failed', reason: 'unavailable' }
-    if (!ai.budget.take(roomId, participantId)) return { status: 'failed', reason: 'rate_limited' }
+    if (!ai.breaker.allow()) {
+      ai.reject(roomId, 'translate', 'breaker')
+      return { status: 'failed', reason: 'unavailable' }
+    }
+    if (!ai.budget.take(roomId, participantId)) {
+      ai.breaker.cancel()
+      ai.reject(roomId, 'translate', 'rate_limited')
+      return { status: 'failed', reason: 'rate_limited' }
+    }
     const abort = ai.signal(signal)
     const start = performance.now()
     let usage
     let failed = true
+    let reachable = false
     try {
       const response = await ai.client.responses.create({
         model: ai.model,
@@ -34,6 +46,7 @@ export function createTranslator(ai: ReturnType<typeof createAi>): Translate {
         store: false,
       }, { signal: abort })
       usage = tokens(response.usage)
+      reachable = true
       if (response.incomplete_details?.reason === 'max_output_tokens') return { status: 'failed', reason: 'truncated' }
       if (response.status !== 'completed') return { status: 'failed', reason: 'upstream' }
       const result = output.parse(JSON.parse(response.output_text))
@@ -47,7 +60,7 @@ export function createTranslator(ai: ReturnType<typeof createAi>): Translate {
       return { status: 'failed', reason: 'upstream' }
     }
     finally {
-      ai.measure(roomId, { failed, usage, cancelled: signal.aborted, latencyMs: Math.round(performance.now() - start) })
+      ai.measure(roomId, { op: 'translate', failed, reachable, usage, cancelled: signal.aborted, latencyMs: Math.round(performance.now() - start) })
     }
   }
 }

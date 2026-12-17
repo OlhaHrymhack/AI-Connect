@@ -45,6 +45,8 @@ export function createRoomStore(now: () => number = Date.now) {
     get,
     sweep,
     size: () => rooms.size,
+    /** Counters per live room for the ops view; no names, tokens or text. */
+    list: () => [...rooms.values()].map(r => ({ id: r.id, messages: r.messages.length, participants: r.participants.length, expiresAt: r.expiresAt })),
 
     /** Returns null when the live-room limit is reached. */
     create(entry: Entry, demo = false) {

@@ -30,7 +30,15 @@ export default defineEventHandler(async (event) => {
   if (!ai.client) return fail(503, 'AI_UNAVAILABLE')
   const { res } = event.node
   if (res.destroyed) return
-  if (!ai.budget.take(room.id, participant.id)) return fail(429, 'RATE_LIMITED')
+  if (!ai.breaker.allow()) {
+    ai.reject(room.id, 'assistant', 'breaker')
+    return fail(503, 'AI_UNAVAILABLE')
+  }
+  if (!ai.budget.take(room.id, participant.id)) {
+    ai.breaker.cancel()
+    ai.reject(room.id, 'assistant', 'rate_limited')
+    return fail(429, 'RATE_LIMITED')
+  }
 
   const controller = new AbortController()
   participant.assistant = controller

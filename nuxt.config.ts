@@ -18,6 +18,9 @@ export default defineNuxtConfig({
     turnApiToken: '',
     aiGlobalPerHour: 120,
     aiGlobalPerDay: 600,
+    // /ops is off unless opsEnabled is "true" and opsToken has at least 16 characters (ADR-018).
+    opsEnabled: '',
+    opsToken: '',
   },
   $development: { runtimeConfig: { allowedOrigin: 'http://localhost:3000' } },
   nitro: { experimental: { websocket: true }, errorHandler: '~~/server/error.ts' },
