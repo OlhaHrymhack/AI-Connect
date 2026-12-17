@@ -366,10 +366,17 @@
       "commit": "702a3f9781d02f6badc88eea0b2c518230809134"
     },
     "T-030": {
-      "status": "READY",
+      "status": "DONE",
       "attempts": 0,
-      "evidence": [],
-      "updatedAt": "2026-12-17T19:16:35.175Z"
+      "evidence": [
+        ".factory/evidence/tasks/T-030-verify-20261217T192346717Z-4208b6.json"
+      ],
+      "updatedAt": "2026-12-17T19:24:01.784Z",
+      "taskHash": "57ee7ff0f43db10c",
+      "minRisk": "FAST",
+      "baseRevision": "7da55b015d502240be2c871cb59c5c6ada91f61c",
+      "nextAction": null,
+      "commit": "e95b1eb809457701eed39de4c110e64f44b8c2fe"
     },
     "T-031": {
       "status": "READY",
@@ -378,7 +385,7 @@
       "updatedAt": "2026-12-17T18:55:00.925Z"
     }
   },
-  "updatedAt": "2026-12-17T19:21:55.551Z",
-  "lastResult": "T-029: DONE",
-  "lastHandoff": "handoffs/T-029"
+  "updatedAt": "2026-12-17T19:24:01.786Z",
+  "lastResult": "T-030: DONE",
+  "lastHandoff": "handoffs/T-030"
 }
