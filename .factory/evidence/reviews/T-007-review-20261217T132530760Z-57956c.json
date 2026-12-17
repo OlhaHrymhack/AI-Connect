@@ -1,0 +1,48 @@
+{
+  "runId": "20261217T132530760Z-57956c",
+  "id": "T-007",
+  "gate": "review",
+  "timestamp": "2026-12-17T13:25:30.760Z",
+  "sourceHash": "4b13410572914303",
+  "configHash": "4d941f88662b099f",
+  "revision": "4cd630b3e47596096f110f49d3cdb61a3e730c27",
+  "result": "PASS",
+  "taskHash": "bf6e8e665deb254a",
+  "report": {
+    "taskId": "T-007",
+    "sourceHash": "4b13410572914303",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "file": "docs/handoffs/T-007.md:6",
+        "explanation": "The handoff says the SSE endpoint was removed 'by the next commit'. The deletion is only staged in the working tree. Prod still runs 4cd630b with the unauthenticated temporary endpoint. docs/RENDER.md step 5 requires a redeploy and a check that the route no longer returns a stream, and this is not recorded, so the AC 'removed after the check' is not proven on prod.",
+        "fix": "Commit the deletion, redeploy, confirm the route returns 404 on prod, and record the result in the handoff. Until then mark it 'NOT_RUN: removal not deployed'."
+      },
+      {
+        "severity": "MEDIUM",
+        "file": "docs/handoffs/T-007.md:7",
+        "explanation": "The IP-trust evidence is indirect. A forged CF-Connecting-IP is rejected by Cloudflare (403), which is not an application response. The proof that different clients get separate limits is NOT_RUN. The flag was also enabled before verification, against the order in RENDER.md, and the handoff records this deviation openly. The AC 'IP taken from the hosting header' is only partly proven.",
+        "fix": "Keep it NOT_RUN. Later verify from a second network that the limits are separate. Optionally add a note to RENDER.md that Render overrides or Cloudflare filters the header, with the date and the method used."
+      },
+      {
+        "severity": "LOW",
+        "file": "scripts/deploy.mjs:435",
+        "explanation": "Deploy does not wait for the new deploy to become live or run a health check. It assumes the release workflow does this afterwards, which the diff does not show.",
+        "fix": "Document the dependency in RENDER.md or add a post-deploy health call."
+      },
+      {
+        "severity": "LOW",
+        "file": "docs/handoffs/T-007.md:11",
+        "explanation": "'Previous runs' PASS' for e2e and review is a claim without references. Only the verify run 20261217T132447873Z-369c36 is in evidence.",
+        "fix": "Cite the evidence file names or mark these items as unverified."
+      },
+      {
+        "severity": "LOW",
+        "file": "docs/handoffs/T-007.md:10",
+        "explanation": "Known LOW items remain: IPv6 limits are per /64, and the limit on pending sockets is not per IP. clientIp.ts also tests only a single address form.",
+        "fix": "Open a follow-up task."
+      }
+    ]
+  }
+}

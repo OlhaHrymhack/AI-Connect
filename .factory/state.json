@@ -105,21 +105,24 @@
       "commit": "be7d5ad90f01e6b4257d07e847152ec0ce71289e"
     },
     "T-007": {
-      "status": "BLOCKED",
-      "attempts": 1,
+      "status": "DONE",
+      "attempts": 0,
       "evidence": [
         ".factory/evidence/tasks/T-007-verify-20261217T095737739Z-862235.json",
         ".factory/evidence/reviews/T-007-review-20261217T095838746Z-bd87a3.json",
         ".factory/evidence/tasks/T-007-verify-20261217T095931882Z-328516.json",
-        ".factory/evidence/reviews/T-007-review-20261217T095954255Z-0ed046.json"
+        ".factory/evidence/reviews/T-007-review-20261217T095954255Z-0ed046.json",
+        ".factory/evidence/tasks/T-007-verify-20261217T132447873Z-369c36.json",
+        ".factory/evidence/reviews/T-007-review-20261217T132530760Z-57956c.json"
       ],
-      "updatedAt": "2026-12-17T10:00:11.865Z",
-      "taskHash": "6c67fec9710d007f",
+      "updatedAt": "2026-12-17T14:13:17.271Z",
+      "taskHash": "bf6e8e665deb254a",
       "minRisk": "STRONG",
       "baseRevision": "8995972c9ba233c13bdc1ac34a4c3e438e08df8b",
-      "nextAction": "replan",
-      "blocker": "Немає сервісу Render. Яка HTTPS-адреса та SHA першого ручного деплою? До цього HTTPS, WSS, SSE й довіра до IP-заголовка залишаються NOT_RUN.",
-      "blockedHash": "6c67fec9710d007f"
+      "nextAction": null,
+      "blocker": null,
+      "blockedHash": "6c67fec9710d007f",
+      "commit": "5ccf3d93e89654bdcf89f43c49e4a6b92fb6c895"
     },
     "T-008": {
       "status": "DONE",
@@ -218,12 +221,13 @@
       "commit": "f69eb5a92390940677653fab1795a9b0c55b711f"
     },
     "T-014": {
-      "status": "BACKLOG",
+      "status": "READY",
       "attempts": 0,
-      "evidence": []
+      "evidence": [],
+      "updatedAt": "2026-12-17T14:13:17.280Z"
     }
   },
-  "updatedAt": "2026-12-17T10:54:22.457Z",
-  "lastResult": "T-013: DONE",
-  "lastHandoff": "handoffs/T-013"
+  "updatedAt": "2026-12-17T14:13:17.280Z",
+  "lastResult": "T-007: DONE",
+  "lastHandoff": "handoffs/T-007"
 }
