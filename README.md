@@ -4,7 +4,7 @@
 
 **Demo:** https://ai-connect-k8lc.onrender.com (безкоштовний тариф Render: після ~15 хвилин без запитів сервіс засинає, перший запит триває до хвилини, а кімнати зникають).
 **Резервний сценарій без другої людини:** `/demo` створює серверну кімнату з позначеним mock-співрозмовником, чат і AI працюють на тому самому коді та лімітах.
-**Відео демонстрації:** додає власниця після запису (NOT_RUN).
+**Відео демонстрації:** не записано, за рішенням власниці не входить до релізу (NOT_RUN).
 
 ## Що вміє
 
@@ -65,7 +65,7 @@ Browser A <== WebRTC (P2P / TURN) ==> Browser B
 - **REST** створює кімнату й видає токен учасника, **WebSocket `/ws`** несе чат, сигналінг WebRTC й згоду, **SSE** стримить відповідь Copilot.
 - Усі WebSocket-обробники зареєстровані на рівні сервера (`server/plugins/websocket.ts`), бо h3 приймає upgrade на будь-якому шляху (ADR-012).
 - Клієнтський код за шарами: `src/features`, `src/entities`, `src/widgets`, `src/shared`; контракти й ліміти в `shared/contracts`.
-- Повний опис: `docs/ARCHITECTURE.md`, рішення з аргументацією: `docs/decisions.md` (ADR-001…012).
+- Повний опис: `docs/ARCHITECTURE.md`, рішення з аргументацією: `docs/decisions.md` (ADR-001…016).
 
 ## Безпека й ліміти (усі перевіряє сервер)
 
@@ -86,20 +86,22 @@ Browser A <== WebRTC (P2P / TURN) ==> Browser B
 
 ## Обмеження й статус перевірок
 
-Підтверджено на задеплоєному сервісі: HTTPS, `/api/health` з SHA, WSS-чат двох учасників (smoke), переклад, SSE через проксі, відмова на чужому Origin та без Origin, ліміт створення кімнат.
+Підтверджено перевіркою на задеплоєному релізі `d360a9f` (2026-12-17): HTTPS і `/api/health` з SHA, мова сторінки за `Accept-Language`.
+
+Підтверджено на попередньому деплої (`7370f10`, T-007): WSS-чат двох учасників (smoke), SSE через проксі, відмова на чужому Origin та без Origin, ліміт створення кімнат. Для `d360a9f` переклад, smoke і healthcheck повідомлено власницею, див. нижче.
 
 NOT_RUN (не подаємо як успішне):
 
-- відеодзвінок між двома різними мережами й через TURN (потрібні ключі Cloudflare TURN);
-- Copilot на проді та окремі ліміти для різних клієнтів з різних мереж;
-- зелений CI на GitHub для релізного коміту;
-- реальний rollback і `factory deploy`.
+- відео демонстрації (власниця не записувала, ADR-016);
+- реальний rollback і `factory deploy` (деплой ручний у Render, ADR-016).
+
+Повідомлено власницею після ручної перевірки на проді (автоматичних доказів немає): відеодзвінок між різними мережами, `?relay=1` (TURN), Copilot, переклад, smoke і healthcheck. Зелений CI підтверджено за публічним GitHub API (2026-12-17): `ci` для `d360a9f` на `main` і для `109c99b` на PR, обидва success.
 
 Відомі обмеження: ліміти IPv6 рахуються за окремою адресою, а не за підмережею /64; спільна адреса (NAT) ділить ліміт створення кімнат; захист від мережевого DDoS лишається за Cloudflare і хостингом.
 
 ## Деплой
 
-Render Web Service (Node, один інстанс, auto-deploy вимкнений): build `pnpm install --frozen-lockfile && pnpm run build`, start `pnpm run start`, health check `/api/health`. Ключі задаються лише в Render. Деталі та порядок перевірок: `docs/RENDER.md`. Фінальний деплой робить release gate фабрики через `scripts/deploy.mjs` із відкатом.
+Render Web Service (Node, один інстанс, auto-deploy вимкнений): build `pnpm install --frozen-lockfile && pnpm run build`, start `pnpm run start`, health check `/api/health`. Ключі задаються лише в Render. Деталі та порядок перевірок: `docs/RENDER.md`. Поточний реліз задеплоєно вручну в Render (Manual Deploy з гілки `main`). `scripts/deploy.mjs` із відкатом і workflow `deploy.yml` є необов'язковим шляхом через release gate фабрики, для цього релізу його не використано (NOT_RUN, ADR-016).
 
 ---
 
