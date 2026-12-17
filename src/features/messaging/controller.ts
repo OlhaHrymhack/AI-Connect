@@ -53,12 +53,13 @@ export function createRoomController(options: {
       options.network.removeEventListener('online', onOnline)
       socket.stop()
     },
-    send(text: string) {
+    send(text: string, voice = false) {
       const state = options.state()
       const author = state.participants.find(p => p.id === state.selfId)
       const item = {
         clientMessageId: crypto.randomUUID(), text,
         consentVersion: author?.consentToAi ? author.consentVersion : undefined,
+        ...(voice ? { voice: true } : {}),
       }
       options.state().pending.push(item)
       socket.send({ type: 'chat:send', ...item })

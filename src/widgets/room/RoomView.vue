@@ -3,6 +3,7 @@ import { useRoomStore } from '../../entities/room/store'
 import { usePlayback } from '../../features/call/usePlayback'
 import { useWebRtc } from '../../features/call/useWebRtc'
 import { useRoomSocket } from '../../features/messaging/useRoomSocket'
+import { useVoice } from '../../features/voice/useVoice'
 import { useI18n } from '../../shared/i18n/useI18n'
 import AiMetrics from '../chat/AiMetrics.vue'
 import ChatPanel from '../chat/ChatPanel.vue'
@@ -24,6 +25,7 @@ const { phase, status, send, setConsent, retry, ended, end } = useRoomSocket(pro
 const self = computed(() => store.state.participants.find(p => p.id === store.state.selfId))
 const peer = computed(() => store.state.participants.find(p => p.id !== store.state.selfId))
 const online = computed(() => phase.value === 'online')
+const voice = useVoice({ language: () => self.value?.language, micOn: () => enabled.value.audio, send })
 
 // The box shows what the server confirmed, not what was clicked: a lost revocation must not look done.
 function toggleConsent(box: HTMLInputElement) {
@@ -130,6 +132,30 @@ const reasons = { expired: 'room.expired', unauthorized: 'room.unauthorized', re
             </svg>
             {{ t('room.endCall') }}
           </button>
+        </div>
+        <div class="flex flex-col gap-2" data-testid="voice">
+          <button
+            type="button"
+            class="choice flex min-h-11 items-center gap-2 px-3 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+            data-testid="voice-toggle"
+            :aria-pressed="voice.listening.value"
+            :disabled="!voice.supported.value || !enabled.audio || !online"
+            @click="voice.toggle()"
+          >
+            {{ t('voice.button') }} · {{ t(voice.listening.value ? 'voice.on' : 'voice.off') }}
+          </button>
+          <p v-if="!voice.supported.value" class="text-sm text-muted" data-testid="voice-note">{{ t('voice.unsupported') }}</p>
+          <p v-else-if="!enabled.audio && !voice.listening.value" class="text-sm text-muted" data-testid="voice-note">{{ t('voice.needMic') }}</p>
+          <p v-if="voice.error.value" class="text-sm text-danger" role="alert" data-testid="voice-error">{{ t(`voice.error.${voice.error.value}`) }}</p>
+          <div v-if="voice.asking.value" class="flex flex-col gap-2 rounded-sm bg-well p-3 text-sm" role="group" :aria-label="t('voice.consentTitle')" data-testid="voice-consent">
+            <strong>{{ t('voice.consentTitle') }}</strong>
+            <p class="text-muted">{{ t('voice.consentBody') }}</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="cta" data-testid="voice-accept" @click="voice.accept()">{{ t('voice.consentAccept') }}</button>
+              <button type="button" class="choice min-h-11 px-3" data-testid="voice-decline" @click="voice.decline()">{{ t('voice.consentDecline') }}</button>
+            </div>
+          </div>
+          <button v-if="voice.consented.value" type="button" class="self-start text-sm text-muted underline" data-testid="voice-revoke" @click="voice.revoke()">{{ t('voice.revoke') }}</button>
         </div>
         <InvitePanel :room-id="access.roomId" />
         <label class="flex items-start gap-2 text-sm text-muted">

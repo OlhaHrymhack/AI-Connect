@@ -70,7 +70,7 @@ export function useRoomSocket(access: RoomAccess, media?: MediaSession) {
   return {
     phase, ended, end, retry,
     status: computed(() => roomStatus(store.state, phase.value)),
-    send: (text: string) => room?.send(text),
+    send: (text: string, voice = false) => room?.send(text, voice),
     setConsent: (consentToAi: boolean) => room?.setConsent(consentToAi),
   }
 }

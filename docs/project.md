@@ -37,7 +37,7 @@ WebSocket: `nitro.experimental.websocket` (crossws). Перша задача т�
 - `.github/workflows/ci.yml` і `deploy.yml`: зараз ставлять залежності лише за `package-lock.json`, тому з pnpm CI не встановить нічого. Потрібно: `pnpm/action-setup`, `pnpm install --frozen-lockfile`, `pnpm exec playwright install --with-deps chromium`.
 
 ## Env (`.env.example` без значень)
-`NUXT_OPENAI_API_KEY`, `NUXT_OPENAI_MODEL`, `NUXT_OPENAI_BASE_URL` (лише тести), `NUXT_PRICE_INPUT_PER_MTOK`, `NUXT_PRICE_OUTPUT_PER_MTOK`, `NUXT_ALLOWED_ORIGIN`, `NUXT_TURN_KEY_ID`, `NUXT_TURN_API_TOKEN`, `NUXT_AI_GLOBAL_PER_HOUR` (30), `NUXT_AI_GLOBAL_PER_DAY` (100).
+`NUXT_OPENAI_API_KEY`, `NUXT_OPENAI_MODEL`, `NUXT_OPENAI_BASE_URL` (лише тести), `NUXT_PRICE_INPUT_PER_MTOK`, `NUXT_PRICE_OUTPUT_PER_MTOK`, `NUXT_ALLOWED_ORIGIN`, `NUXT_TURN_KEY_ID`, `NUXT_TURN_API_TOKEN`, `NUXT_AI_GLOBAL_PER_HOUR` (120, було 30, ADR-015), `NUXT_AI_GLOBAL_PER_DAY` (600, було 100, ADR-015).
 
 Ключ лежить лише локально та в env хостингу під назвою `NUXT_OPENAI_API_KEY`. Команди перевірки не читають `.env`: live-запуски й `pnpm eval` виконує власниця.
 

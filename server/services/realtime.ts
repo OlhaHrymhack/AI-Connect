@@ -145,6 +145,7 @@ export function createRealtime({ store, iceServers, translate }: { store: RoomSt
       aiAllowed,
       sentAt: Date.now(),
       translation: aiAllowed ? translations.plan(room, sender) : { status: 'skipped', reason: 'no_consent' },
+      ...(event.voice ? { voice: true } : {}),
     }
     room.messages.push(message)
     if (room.messages.length > LIMITS.maxMessages) room.messages.shift()

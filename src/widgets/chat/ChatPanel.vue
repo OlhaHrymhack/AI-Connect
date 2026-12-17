@@ -44,7 +44,25 @@ function submit() {
         class="max-w-[85%] rounded-sm border border-line px-3 py-2"
         :class="message.senderId === state.selfId ? 'self-end bg-accent-deep' : 'self-start bg-well'"
       >
-        <p class="label wrap-anywhere">{{ message.senderId === state.selfId ? t('chat.you') : name(message.senderId) }} · {{ time(message.sentAt) }}</p>
+        <p class="label wrap-anywhere">
+          {{ message.senderId === state.selfId ? t('chat.you') : name(message.senderId) }} · {{ time(message.sentAt) }}
+          <svg
+            v-if="message.voice"
+            viewBox="0 0 24 24"
+            class="ml-1 inline size-3.5 align-text-bottom"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"
+            role="img"
+            data-testid="voice-mark"
+            :aria-label="t('voice.mark')"
+          >
+            <title>{{ t('voice.mark') }}</title>
+            <path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6" />
+          </svg>
+        </p>
         <MessageText :message="message" :access="access" :online="online" :has-recipient="hasRecipient" />
       </li>
       <li

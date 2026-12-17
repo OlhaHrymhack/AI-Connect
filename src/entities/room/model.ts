@@ -10,7 +10,7 @@ export interface RoomState {
   participants: PublicParticipant[]
   messages: ChatMessage[]
   /** Sent but not yet confirmed; re-sent after a reconnect, the server drops repeats. */
-  pending: { clientMessageId: string, text: string, consentVersion?: number }[]
+  pending: { clientMessageId: string, text: string, consentVersion?: number, voice?: boolean }[]
   metrics?: Metrics
   /** Error code from the server; the interface picks the wording. */
   notice: 'INVALID' | 'RATE_LIMITED' | null
