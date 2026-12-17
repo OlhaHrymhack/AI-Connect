@@ -206,9 +206,11 @@
       "attempts": 0,
       "evidence": [
         ".factory/evidence/tasks/T-013-verify-20261217T104809820Z-3f745b.json",
-        ".factory/evidence/reviews/T-013-review-20261217T105049481Z-fe3f81.json"
+        ".factory/evidence/reviews/T-013-review-20261217T105049481Z-fe3f81.json",
+        ".factory/evidence/tasks/T-013-verify-20261217T105310330Z-5e98fe.json",
+        ".factory/evidence/reviews/T-013-review-20261217T105330479Z-cc2b04.json"
       ],
-      "updatedAt": "2026-12-17T10:48:09.849Z",
+      "updatedAt": "2026-12-17T10:53:10.360Z",
       "taskHash": "f57b6e3c201c7afa",
       "minRisk": "BALANCED",
       "baseRevision": "c1e1dadac4921d7172f5bff953b3fe8b59511213",
@@ -220,7 +222,7 @@
       "evidence": []
     }
   },
-  "updatedAt": "2026-12-17T10:50:49.513Z",
+  "updatedAt": "2026-12-17T10:53:30.516Z",
   "lastResult": "T-013: review PASS",
   "lastHandoff": "handoffs/T-012"
 }
