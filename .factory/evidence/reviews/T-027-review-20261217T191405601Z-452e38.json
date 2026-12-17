@@ -1,0 +1,36 @@
+{
+  "runId": "20261217T191405601Z-452e38",
+  "id": "T-027",
+  "gate": "review",
+  "timestamp": "2026-12-17T19:14:05.601Z",
+  "sourceHash": "b448bf8fcf119085",
+  "configHash": "e159317eec9db477",
+  "revision": "a86c310abab7218739415cbc186ae2235d45b7e2",
+  "result": "PASS",
+  "taskHash": "20ee476e2c8b8b96",
+  "report": {
+    "taskId": "T-027",
+    "sourceHash": "b448bf8fcf119085",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "severity": "MEDIUM",
+        "file": "server/api/ops/stream.get.ts:33",
+        "explanation": "SSE-потік не має максимальної тривалості. Ліміт у 3 одночасні потоки та очищення на close стримують ризик, тому не блокує.",
+        "fix": "Додати таймер максимальної тривалості (15-30 хв), який викликає res.end()."
+      },
+      {
+        "severity": "LOW",
+        "file": "server/services/ops/breaker.ts",
+        "explanation": "Вузька гонка half-open: запізнілий результат старого запиту може вважатися результатом проби. Наслідок обмежений зайвою або пропущеною пробою.",
+        "fix": "Прив'язувати результат до epoch або токена проби."
+      },
+      {
+        "severity": "LOW",
+        "file": "server/services/ai/rules.ts:16",
+        "explanation": "Причина 'empty' у UI відображається як same_language. Це косметична неточність.",
+        "fix": "Додати окремий підпис для 'empty' в UI."
+      }
+    ]
+  }
+}
